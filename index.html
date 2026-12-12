@@ -9,6 +9,45 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Ad Günün Mübarək, Fatimə! 🎂</title>
 
+    <!-- =========================================================================
+         ❤️ ÜRƏK SÖZLƏRİNİ BURADAN RAHATCA DƏYİŞ! (Başqa yerə toxunmağa ehtiyac yoxdur)
+    ========================================================================= -->
+    <script>
+        const AD = "Fatimə";
+
+        // 1-ci şəkil (images/photo1.jpg)
+        const basliq1 = "İlk görüşümüz... 💫";
+        const tebrik1 = "O gün nə qədər həyəcanlı idim, yadındadır? Səni gördüyüm ilk andan hər şeyin başqa cür olacağını bilirdim.";
+
+        // 2-ci şəkil (images/photo2.jpg)
+        const basliq2 = "Ən gözəl gülüşün 😊";
+        const tebrik2 = "Sən güləndə bütün yorğunluğum bir anda yox olur. Üzündəki bu təbəssüm heç vaxt əskik olmasın.";
+
+        // 3-cü şəkil (images/photo3.jpg)
+        const basliq3 = "Birlikdəki kiçik macəralarımız 🌷";
+        const tebrik3 = "Səninlə ən adi bir gəzinti belə mənim üçün ən sevimli xatirəyə çevrilir.";
+
+        // 4-cü şəkil (images/photo4.jpg)
+        const basliq4 = "Sevimli anlarımızdan biri ☕";
+        const tebrik4 = "Saatlarla söhbət edib vaxtın necə keçdiyini unutduğumuz günləri çox sevirəm.";
+
+        // 5-ci şəkil (images/photo5.jpg)
+        const basliq5 = "Həmişə yanımdasan 💕";
+        const tebrik5 = "Məni anladığın, dəstəklədiyin və həyatıma bu qədər rəng qatdığın üçün çox şanslıyam.";
+
+        // 6-cı şəkil (images/photo6.jpg)
+        const basliq6 = "Gələcək bütün ad günlərimizə! ✨";
+        const tebrik6 = "Birlikdə toplayacağımız daha yüzlərlə gözəl xatirə bizi gözləyir...";
+
+        // Sonda çıxan böyük final məktubu:
+        const finalBasliq = "Nə yaxşı ki, varsan, Fatimə! ♥";
+        const finalMektub = `Əzizim Fatimə,
+
+Yeni yaşın sənə sağlamlıq, sonsuz xoşbəxtlik və ürəyində tutduğun bütün arzuların gerçəkləşməsini gətirsin. Həyatıma gəldiyin gündən bəri hər günüm daha mənalı, daha işıqlı və daha şirindir.
+
+Yaxşı ki doğulmusan, yaxşı ki mənimləsən. Səni çox sevirəm! 🎂💖`;
+    </script>
+
     <!-- Azərbaycan hərflərini (ə, ğ, ş, ı, ö, ü, ç) tam dəstəkləyən şirin şrift -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -827,8 +866,8 @@
            Yalnız buradakı adları, şəkil yollarını və mətnləri dəyişməyin kifayətdir!
         ===================================================================== */
         const GAME_CONFIG = {
-            girlfriendName: "Fatimə",
-            introTitle: "Ad Günün Mübarək, Fatimə! 🎂",
+            girlfriendName: AD,
+            introTitle: `Ad Günün Mübarək, ${AD}! 🎂`,
             introSubtitle: "Yol boyu gizli xatirələri kəşf et, qapıları aç və sonda ad günü tortunun şamlarını üfür!",
 
             // true etsən xatirələr təsadüfi (təkrarlanmadan), false etsən aşağıdakı ardıcıllıqla çıxacaq
@@ -839,42 +878,38 @@
             memories: [
                 {
                     image: "images/photo1.jpg",
-                    title: "İlk görüşümüz... 💫",
-                    text: "O gün nə qədər həyəcanlı idim, yadındadır? Səni gördüyüm ilk andan hər şeyin başqa cür olacağını bilirdim."
+                    title: basliq1,
+                    text: tebrik1
                 },
                 {
                     image: "images/photo2.jpg",
-                    title: "Ən gözəl gülüşün 😊",
-                    text: "Sən güləndə bütün yorğunluğum bir anda yox olur. Üzündəki bu təbəssüm heç vaxt əskik olmasın."
+                    title: basliq2,
+                    text: tebrik2
                 },
                 {
                     image: "images/photo3.jpg",
-                    title: "Birlikdəki kiçik macəralarımız 🌷",
-                    text: "Səninlə ən adi bir gəzinti belə mənim üçün ən sevimli xatirəyə çevrilir."
+                    title: basliq3,
+                    text: tebrik3
                 },
                 {
                     image: "images/photo4.jpg",
-                    title: "Sevimli anlarımızdan biri ☕",
-                    text: "Saatlarla söhbət edib vaxtın necə keçdiyini unutduğumuz günləri çox sevirəm."
+                    title: basliq4,
+                    text: tebrik4
                 },
                 {
                     image: "images/photo5.jpg",
-                    title: "Həmişə yanımdasan 💕",
-                    text: "Məni anladığın, dəstəklədiyin və həyatıma bu qədər rəng qatdığın üçün çox şanslıyam."
+                    title: basliq5,
+                    text: tebrik5
                 },
                 {
                     image: "images/photo6.jpg",
-                    title: "Gələcək bütün ad günlərimizə! ✨",
-                    text: "Birlikdə toplayacağımız daha yüzlərlə gözəl xatirə bizi gözləyir..."
+                    title: basliq6,
+                    text: tebrik6
                 }
             ],
 
-            finalMessageTitle: "Nə yaxşı ki, varsan, Fatimə! ♥",
-            finalMessageBody:
-                "Əzizim Fatimə,\n\n" +
-                "Yeni yaşın sənə sağlamlıq, sonsuz xoşbəxtlik və ürəyində tutduğun bütün arzuların gerçəkləşməsini gətirsin. " +
-                "Həyatıma gəldiyin gündən bəri hər günüm daha mənalı, daha işıqlı və daha şirindir.\n\n" +
-                "Yaxşı ki doğulmusan, yaxşı ki mənimləsən. Səni çox sevirəm! 🎂💖"
+            finalMessageTitle: finalBasliq,
+            finalMessageBody: finalMektub
         };
 
         /* =====================================================================
