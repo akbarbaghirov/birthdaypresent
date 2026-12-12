@@ -1,0 +1,3978 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Ad Günün Mübarək, Fatimə! 🎂</title>
+
+    <!-- Azərbaycan hərflərini (ə, ğ, ş, ı, ö, ü, ç) tam dəstəkləyən şirin şrift -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --ink: #3c2247;
+            --cream: #fff9f2;
+            --pink: #ff6b9d;
+            --pink-dark: #d9487b;
+            --gold: #ffd166;
+            --gold-dark: #e09f24;
+            --lavender: #c77dff;
+            --mint: #6ee7b7;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: #2c1638;
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--ink);
+            touch-action: none;
+            overscroll-behavior: none;
+            position: fixed;
+            inset: 0;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            touch-action: none;
+        }
+
+        /* ================= HUD (Üst Məlumat Paneli) ================= */
+        #hud {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            left: max(12px, env(safe-area-inset-left));
+            right: max(12px, env(safe-area-inset-right));
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            pointer-events: none;
+            z-index: 20;
+            gap: 6px;
+        }
+
+        .hud-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .hud-pill {
+            background: rgba(255, 249, 242, 0.92);
+            border: 3px solid var(--ink);
+            box-shadow: 0 4px 0 var(--ink);
+            border-radius: 10px;
+            padding: 5px 9px;
+            font-size: 13.5px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            line-height: 1;
+        }
+
+        .hud-pill-btn {
+            pointer-events: auto;
+            cursor: pointer;
+            touch-action: manipulation;
+            font-family: inherit;
+            color: var(--ink);
+            transition: transform 0.08s, background 0.15s;
+        }
+
+        .hud-pill-btn:hover,
+        .hud-pill-btn:focus-visible {
+            background: #fff0f6;
+            outline: none;
+        }
+
+        .hud-pill-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        /* Üst Mini Səyahət Zolağı */
+        #travelBarWrap {
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        .travel-track {
+            position: relative;
+            flex: 1;
+            height: 9px;
+            background: rgba(255, 249, 242, 0.85);
+            border: 2px solid var(--ink);
+            border-radius: 999px;
+            box-shadow: 0 2px 0 var(--ink);
+        }
+
+        #travelFill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff9ebb, #ff6b9d);
+            border-radius: 999px;
+        }
+
+        .travel-memory-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2px solid var(--ink);
+            z-index: 2;
+        }
+
+        .travel-memory-dot.opened {
+            background: var(--mint);
+        }
+
+        #travelPlayerDot {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            transform: translate(-50%, -50%);
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #ff4d88;
+            border: 2.5px solid var(--ink);
+            box-shadow: 0 0 0 2px #fff9f2;
+            z-index: 3;
+        }
+
+        .travel-cake {
+            font-size: 15px;
+            line-height: 1;
+            filter: drop-shadow(0 1px 0 var(--ink));
+        }
+
+        .hud-pill.key-pill {
+            background: rgba(255, 232, 148, 0.96);
+            animation: keyPop 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+
+        @keyframes keyPop {
+            from {
+                transform: scale(0.6);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .hud-btn {
+            pointer-events: auto;
+            background: rgba(255, 249, 242, 0.94);
+            border: 3px solid var(--ink);
+            box-shadow: 0 4px 0 var(--ink);
+            border-radius: 10px;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            font-size: 20px;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s;
+        }
+
+        .hud-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        /* ================= Mobil İdarəetmə Düymələri ================= */
+        #touchControls {
+            position: fixed;
+            left: max(16px, env(safe-area-inset-left));
+            right: max(16px, env(safe-area-inset-right));
+            bottom: max(18px, env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 25;
+            pointer-events: none;
+            touch-action: none;
+        }
+
+        .touch-group {
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+            touch-action: none;
+        }
+
+        .ctrl-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            background: rgba(255, 249, 242, 0.68);
+            border: 4px solid rgba(60, 34, 71, 0.88);
+            box-shadow: 0 6px 0 rgba(60, 34, 71, 0.82);
+            color: var(--ink);
+            font-size: 26px;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            touch-action: none;
+            transition: transform 0.06s, background 0.06s;
+        }
+
+        .ctrl-btn.jump-btn {
+            width: 82px;
+            height: 82px;
+            border-radius: 20px;
+            background: rgba(255, 107, 157, 0.82);
+            color: #fff;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            gap: 2px;
+        }
+
+        .ctrl-btn.jump-btn span.arrow {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .ctrl-btn.active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(60, 34, 71, 0.82);
+            background: rgba(255, 209, 102, 0.92);
+        }
+
+        .ctrl-btn.jump-btn.active {
+            background: rgba(217, 72, 123, 0.96);
+        }
+
+        @media (hover: hover) and (pointer: fine) and (min-width: 900px) {
+            #touchControls {
+                opacity: 0.45;
+            }
+
+            #touchControls:hover {
+                opacity: 0.9;
+            }
+        }
+
+        /* ================= Pixel-Art Modallar ================= */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(44, 22, 56, 0.62);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 40;
+            opacity: 1;
+            transition: opacity 0.25s ease;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .pixel-card {
+            width: 100%;
+            max-width: 420px;
+            max-height: 86dvh;
+            overflow-y: auto;
+            background: var(--cream);
+            border: 4px solid var(--ink);
+            box-shadow: 0 10px 0 var(--ink), inset 0 0 0 4px #ffe3ec;
+            border-radius: 18px;
+            padding: 22px 20px;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.26s cubic-bezier(0.22, 1.25, 0.36, 1);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.86) translateY(16px);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .card-badge {
+            display: inline-block;
+            background: var(--gold);
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 12px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .pixel-card h1,
+        .pixel-card h2 {
+            margin: 4px 0 10px;
+            color: var(--ink);
+            line-height: 1.25;
+            font-weight: 900;
+        }
+
+        .pixel-card h1 {
+            font-size: 25px;
+        }
+
+        .pixel-card h2 {
+            font-size: 21px;
+        }
+
+        .pixel-card p {
+            margin: 0 0 16px;
+            font-size: 15.5px;
+            line-height: 1.55;
+            font-weight: 700;
+            color: #5a3968;
+            white-space: pre-line;
+        }
+
+        /* Polaroid Şəkil Dizaynı */
+        .memory-photo-wrap {
+            position: relative;
+            width: 100%;
+            background: #fffdfb;
+            border: 3px solid var(--ink);
+            border-radius: 10px;
+            padding: 9px 9px 26px;
+            margin: 8px auto 14px;
+            box-shadow: 0 6px 0 rgba(60, 34, 71, 0.18);
+            transform: rotate(-0.8deg);
+        }
+
+        .memory-photo-wrap::before {
+            content: '';
+            position: absolute;
+            top: -11px;
+            left: 50%;
+            transform: translateX(-50%) rotate(1.8deg);
+            width: 72px;
+            height: 18px;
+            background: rgba(255, 209, 102, 0.78);
+            border: 2px solid rgba(60, 34, 71, 0.32);
+            border-radius: 3px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .memory-photo-wrap::after {
+            content: '♥';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #ff8fab;
+            line-height: 1;
+        }
+
+        .polaroid-stage {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            border-radius: 5px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ffeef4, #f3e8ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(60, 34, 71, 0.12);
+        }
+
+        .polaroid-bg {
+            position: absolute;
+            inset: -14px;
+            width: calc(100% + 28px);
+            height: calc(100% + 28px);
+            object-fit: cover;
+            filter: blur(14px) brightness(0.95) saturate(1.1);
+            opacity: 0.52;
+            pointer-events: none;
+            transform: scale(1.08);
+        }
+
+        #memoryImg {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
+        }
+
+        /* Xatirə Albomu (Scrapbook) & Typewriter */
+        #albumOverlay {
+            z-index: 45;
+        }
+
+        #memoryOverlay {
+            z-index: 50;
+        }
+
+        .album-card {
+            max-width: 460px;
+        }
+
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 12px 0 16px;
+        }
+
+        .album-item {
+            background: #fffdfb;
+            border: 3px solid var(--ink);
+            box-shadow: 0 4px 0 var(--ink);
+            border-radius: 10px;
+            padding: 6px 6px 8px;
+            cursor: pointer;
+            text-align: center;
+            font-family: inherit;
+            color: var(--ink);
+            touch-action: manipulation;
+            transition: transform 0.08s;
+        }
+
+        .album-item:not(.locked):active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .album-item.locked {
+            background: #f4eaf8;
+            opacity: 0.78;
+            cursor: default;
+            box-shadow: 0 3px 0 rgba(60, 34, 71, 0.35);
+        }
+
+        .album-thumb {
+            width: 100%;
+            height: 82px;
+            border-radius: 5px;
+            background: linear-gradient(135deg, #ffeef4, #f3e8ff);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 6px;
+            border: 2px solid rgba(60, 34, 71, 0.12);
+        }
+
+        .album-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .album-item-title {
+            font-size: 12px;
+            font-weight: 900;
+            color: var(--ink);
+            line-height: 1.25;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .album-lock-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        #finalBody.typing::after {
+            content: '▌';
+            display: inline-block;
+            margin-left: 2px;
+            color: var(--pink);
+            animation: cursorBlink 0.7s steps(2, start) infinite;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+
+        #finalTapHint {
+            font-size: 11.5px;
+            color: #8c6d9c;
+            font-weight: 800;
+            margin: -8px 0 12px;
+        }
+
+        @media (max-height: 460px) {
+            .pixel-card {
+                padding: 14px 16px;
+            }
+
+            .polaroid-stage {
+                height: 145px;
+            }
+
+            .album-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .pixel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 18px;
+            background: var(--pink);
+            color: #fff;
+            border: 3px solid var(--ink);
+            box-shadow: 0 5px 0 var(--ink);
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.08s;
+        }
+
+        .pixel-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--ink);
+        }
+
+        .pixel-btn.secondary {
+            background: var(--gold);
+            color: var(--ink);
+            margin-top: 10px;
+        }
+
+        .pixel-btn.ghost {
+            background: #f3e8ff;
+            color: var(--ink);
+            margin-top: 10px;
+        }
+
+        .controls-hint {
+            margin-top: 14px;
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #826291;
+        }
+
+        /* ================= Tort & Mikrofon Paneli ================= */
+        #cakePanel {
+            position: fixed;
+            left: 50%;
+            bottom: max(16px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 420px;
+            background: rgba(255, 249, 242, 0.96);
+            border: 4px solid var(--ink);
+            box-shadow: 0 8px 0 var(--ink);
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+            z-index: 35;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        #cakePanel.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-50%) translateY(30px);
+        }
+
+        #cakePanel p {
+            margin: 0 0 12px;
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.4;
+            color: var(--ink);
+        }
+
+        .blow-meter-wrap {
+            width: 100%;
+            height: 14px;
+            background: #f2dce8;
+            border: 3px solid var(--ink);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .blow-meter-wrap.visible {
+            display: block;
+        }
+
+        #blowMeterFill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff6b9d, #ffd166, #6ee7b7);
+            transition: width 0.06s linear;
+        }
+
+        .cake-btn-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #micStatus {
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #8a5680;
+            margin-top: 8px;
+            min-height: 16px;
+        }
+
+        #reopenLetterBtn {
+            position: fixed;
+            bottom: max(20px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: auto;
+            padding: 12px 22px;
+            z-index: 38;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Oyun Kanvası -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Üst Panel (Sayğaclar + Açar + Səs Düyməsi + Mini Səyahət Zolağı) -->
+    <div id="hud" class="hidden">
+        <div class="hud-top-row">
+            <div class="hud-stats">
+                <div class="hud-pill">❤️ <span id="heartCount">0</span></div>
+                <div class="hud-pill">⭐ <span id="starCount">0</span></div>
+                <button id="albumHudBtn" class="hud-pill hud-pill-btn" type="button" aria-label="Xatirə Albomunu Aç">🎁 <span id="blockCount">0/6</span></button>
+                <div class="hud-pill key-pill hidden" id="keyHudPill">🔑 <span id="keyCount">1</span></div>
+            </div>
+            <button id="muteBtn" class="hud-btn" aria-label="Səsi aç/bağla">🔊</button>
+        </div>
+        <div id="travelBarWrap" aria-hidden="true">
+            <div class="travel-track" id="travelTrack">
+                <div id="travelFill"></div>
+                <div id="travelMemoryDots"></div>
+                <div id="travelPlayerDot"></div>
+            </div>
+            <span class="travel-cake">🎂</span>
+        </div>
+    </div>
+
+    <!-- Mobil Touch Düymələri -->
+    <div id="touchControls" class="hidden">
+        <div class="touch-group">
+            <div id="btnLeft" class="ctrl-btn" role="button" aria-label="Sola">◀</div>
+            <div id="btnRight" class="ctrl-btn" role="button" aria-label="Sağa">▶</div>
+        </div>
+        <div class="touch-group">
+            <div id="btnJump" class="ctrl-btn jump-btn" role="button" aria-label="Tullan">
+                <span class="arrow">▲</span>
+                <span>JUMP</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Giriş Ekranı -->
+    <div id="introOverlay" class="overlay">
+        <div class="pixel-card">
+            <div class="card-badge">🎂 Sürpriz Macəra</div>
+            <h1 id="introTitle">Ad Günün Mübarək, Fatimə!</h1>
+            <p id="introSubtitle">Xatirələrimizi toplamağa hazırsan?</p>
+            <button id="startBtn" class="pixel-btn">Oyuna Başla ♥</button>
+            <div class="controls-hint">
+                📱 Mobil: Aşağıdakı düymələrlə  |  💻 Kompüter: Oxlar / WASD + Space
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Xatirə Modalı (Qutu, Şar və Sandıq üçün) -->
+    <div id="memoryOverlay" class="overlay hidden">
+        <div class="pixel-card">
+            <div class="card-badge" id="memoryBadge">🎁 Xatirə #1</div>
+            <div class="memory-photo-wrap" id="memoryPhotoWrap">
+                <div class="polaroid-stage" id="polaroidStage">
+                    <img id="polaroidBgImg" class="polaroid-bg" src="" alt="" aria-hidden="true" />
+                    <img id="memoryImg" src="" alt="Xatirə şəkli" />
+                </div>
+            </div>
+            <h2 id="memoryTitle">Başlıq</h2>
+            <p id="memoryText">Mətn...</p>
+            <button id="continueBtn" class="pixel-btn">Davam et ♥</button>
+        </div>
+    </div>
+
+    <!-- 2b. Xatirə Albomu (Scrapbook) Modalı -->
+    <div id="albumOverlay" class="overlay hidden">
+        <div class="pixel-card album-card">
+            <div class="card-badge">📸 Xatirə Albomu</div>
+            <h2>Tapılmış Xatirələr</h2>
+            <p id="albumSubtitle">0/6 xatirə kəşf edilib</p>
+            <div id="albumGrid" class="album-grid"></div>
+            <button id="closeAlbumBtn" class="pixel-btn" type="button">Bağla ♥</button>
+        </div>
+    </div>
+
+    <!-- 3. Tort & Mikrofona Üfürmə Paneli -->
+    <div id="cakePanel" class="hidden">
+        <p id="cakePromptText">Təbrik edirəm! İndi bir arzu tut və şamları söndürmək üçün mikrofona üfür! 🎂✨</p>
+        <div id="blowMeterWrap" class="blow-meter-wrap">
+            <div id="blowMeterFill"></div>
+        </div>
+        <div class="cake-btn-row">
+            <button id="micBtn" class="pixel-btn">🎤 Mikrofonu Aç və Üfür</button>
+            <button id="manualBlowBtn" class="pixel-btn secondary">🕯️ Şamları Üfür / Toxun</button>
+        </div>
+        <div id="micStatus"></div>
+    </div>
+
+    <!-- 4. Böyük Final Məktubu Modalı -->
+    <div id="finalOverlay" class="overlay hidden">
+        <div class="pixel-card" id="finalCard">
+            <div class="card-badge">🎉 Ad Günün Mübarək!</div>
+            <h1 id="finalTitle">Nə yaxşı ki, varsan!</h1>
+            <p id="finalBody"></p>
+            <div id="finalTapHint" class="hidden">Tam oxumaq üçün karta toxun ✨</div>
+            <button id="albumFromFinalBtn" class="pixel-btn secondary" type="button">📸 Xatirə Albomu</button>
+            <button id="peekFireworksBtn" class="pixel-btn ghost">Atəşfəşanlığa Bax ✨</button>
+            <button id="replayBtn" class="pixel-btn" style="margin-top: 10px;">Yenidən Oyna 🔄</button>
+        </div>
+    </div>
+
+    <button id="reopenLetterBtn" class="pixel-btn hidden">💌 Təbrik Məktubunu Aç</button>
+
+    <script>
+        /* =====================================================================
+           1. ASAN REDAKTƏ BÖLMƏSİ (GAME_CONFIG)
+           Yalnız buradakı adları, şəkil yollarını və mətnləri dəyişməyin kifayətdir!
+        ===================================================================== */
+        const GAME_CONFIG = {
+            girlfriendName: "Fatimə",
+            introTitle: "Ad Günün Mübarək, Fatimə! 🎂",
+            introSubtitle: "Yol boyu gizli xatirələri kəşf et, qapıları aç və sonda ad günü tortunun şamlarını üfür!",
+
+            // true etsən xatirələr təsadüfi (təkrarlanmadan), false etsən aşağıdakı ardıcıllıqla çıxacaq
+            shuffleMemories: false,
+
+            // Xatirələr siyahısı (xəritədə Klassik Qutu, Uçan Ürək-Şar və Sehirli Sandıq şəklində qarışıq çıxacaq):
+            // Şəkil qoymaq istəmədiyin xatirədə image: "" saxlaya bilərsən — yalnız mətn görünəcək.
+            memories: [
+                {
+                    image: "images/photo1.jpg",
+                    title: "İlk görüşümüz... 💫",
+                    text: "O gün nə qədər həyəcanlı idim, yadındadır? Səni gördüyüm ilk andan hər şeyin başqa cür olacağını bilirdim."
+                },
+                {
+                    image: "images/photo2.jpg",
+                    title: "Ən gözəl gülüşün 😊",
+                    text: "Sən güləndə bütün yorğunluğum bir anda yox olur. Üzündəki bu təbəssüm heç vaxt əskik olmasın."
+                },
+                {
+                    image: "images/photo3.jpg",
+                    title: "Birlikdəki kiçik macəralarımız 🌷",
+                    text: "Səninlə ən adi bir gəzinti belə mənim üçün ən sevimli xatirəyə çevrilir."
+                },
+                {
+                    image: "images/photo4.jpg",
+                    title: "Sevimli anlarımızdan biri ☕",
+                    text: "Saatlarla söhbət edib vaxtın necə keçdiyini unutduğumuz günləri çox sevirəm."
+                },
+                {
+                    image: "images/photo5.jpg",
+                    title: "Həmişə yanımdasan 💕",
+                    text: "Məni anladığın, dəstəklədiyin və həyatıma bu qədər rəng qatdığın üçün çox şanslıyam."
+                },
+                {
+                    image: "images/photo6.jpg",
+                    title: "Gələcək bütün ad günlərimizə! ✨",
+                    text: "Birlikdə toplayacağımız daha yüzlərlə gözəl xatirə bizi gözləyir..."
+                }
+            ],
+
+            finalMessageTitle: "Nə yaxşı ki, varsan, Fatimə! ♥",
+            finalMessageBody:
+                "Əzizim Fatimə,\n\n" +
+                "Yeni yaşın sənə sağlamlıq, sonsuz xoşbəxtlik və ürəyində tutduğun bütün arzuların gerçəkləşməsini gətirsin. " +
+                "Həyatıma gəldiyin gündən bəri hər günüm daha mənalı, daha işıqlı və daha şirindir.\n\n" +
+                "Yaxşı ki doğulmusan, yaxşı ki mənimləsən. Səni çox sevirəm! 🎂💖"
+        };
+
+        /* =====================================================================
+           2. WEB AUDIO API (8-BİT RETRO SƏS EFFEKTLƏRİ VƏ AD GÜNÜ MELODİYASI)
+        ===================================================================== */
+        const Sound = (() => {
+            let ctx = null;
+            let muted = false;
+            let bgmGain = null;
+            let bgmPlaying = false;
+            let bgmDucked = false;
+            let bgmTimer = null;
+            let bgmStep = 0;
+            let bgmNextTime = 0;
+
+            // Zərif, qulaq yormayan 32 addımlıq 8-bit music-box melodiyası
+            const BGM_STEP_DUR = 0.36;
+            const BGM_MELODY = [
+                523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 0,
+                587.33, 698.46, 880.00, 698.46, 783.99, 659.25, 587.33, 0,
+                523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 523.25,
+                587.33, 659.25, 698.46, 587.33, 659.25, 523.25, 523.25, 0
+            ];
+            const BGM_BASS = [
+                261.63, 0, 392.00, 0, 349.23, 0, 261.63, 0,
+                293.66, 0, 349.23, 0, 392.00, 0, 293.66, 0,
+                261.63, 0, 329.63, 0, 349.23, 0, 329.63, 0,
+                293.66, 0, 392.00, 0, 261.63, 0, 261.63, 0
+            ];
+
+            function getBgmTargetGain() {
+                if (muted) return 0;
+                return bgmDucked ? 0.20 : 0.60;
+            }
+
+            function init() {
+                if (!ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) ctx = new AudioCtx();
+                }
+                if (ctx && !bgmGain) {
+                    bgmGain = ctx.createGain();
+                    bgmGain.gain.setValueAtTime(getBgmTargetGain(), ctx.currentTime);
+                    bgmGain.connect(ctx.destination);
+                }
+                if (ctx && ctx.state === 'suspended') {
+                    ctx.resume().catch(() => { });
+                }
+            }
+
+            function scheduleBgmNote(freq, startTime, duration, type, vol) {
+                if (!ctx || !bgmGain || freq <= 0) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(0.0001, startTime);
+                gain.gain.linearRampToValueAtTime(vol, startTime + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+                osc.connect(gain);
+                gain.connect(bgmGain);
+                osc.start(startTime);
+                osc.stop(startTime + duration + 0.02);
+            }
+
+            function tickBgm() {
+                if (!bgmPlaying || !ctx) return;
+                if (ctx.state === 'suspended') return;
+                if (bgmNextTime < ctx.currentTime - 0.1) {
+                    bgmNextTime = ctx.currentTime + 0.05;
+                }
+                while (bgmNextTime < ctx.currentTime + 0.28) {
+                    const idx = bgmStep % BGM_MELODY.length;
+                    const mel = BGM_MELODY[idx];
+                    const bass = BGM_BASS[idx];
+                    if (mel > 0) scheduleBgmNote(mel, bgmNextTime, BGM_STEP_DUR * 0.92, 'sine', 0.030);
+                    if (bass > 0) scheduleBgmNote(bass, bgmNextTime, BGM_STEP_DUR * 1.35, 'triangle', 0.014);
+                    bgmNextTime += BGM_STEP_DUR;
+                    bgmStep = (bgmStep + 1) % BGM_MELODY.length;
+                }
+            }
+
+            function tone(freq, duration, type = 'square', volume = 0.08, delay = 0, slideTo = null) {
+                if (muted || !ctx) return;
+                const t = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, t + duration);
+                }
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(volume, t + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + duration + 0.02);
+            }
+
+            return {
+                unlock() { init(); },
+                toggleMute() {
+                    muted = !muted;
+                    if (ctx && bgmGain) {
+                        bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+                        bgmGain.gain.setValueAtTime(getBgmTargetGain(), ctx.currentTime);
+                    }
+                    return muted;
+                },
+                startBgm() {
+                    init();
+                    if (!ctx) return;
+                    bgmPlaying = true;
+                    if (bgmGain) {
+                        bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+                        bgmGain.gain.setValueAtTime(getBgmTargetGain(), ctx.currentTime);
+                    }
+                    if (!bgmTimer) {
+                        bgmStep = 0;
+                        bgmNextTime = ctx.currentTime + 0.08;
+                        bgmTimer = setInterval(tickBgm, 100);
+                    }
+                },
+                stopBgm() {
+                    bgmPlaying = false;
+                    if (bgmTimer) {
+                        clearInterval(bgmTimer);
+                        bgmTimer = null;
+                    }
+                    if (ctx && bgmGain) {
+                        bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+                        bgmGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+                    }
+                },
+                setBgmDuck(ducked) {
+                    bgmDucked = ducked;
+                    if (ctx && bgmGain) {
+                        bgmGain.gain.cancelScheduledValues(ctx.currentTime);
+                        bgmGain.gain.setValueAtTime(bgmGain.gain.value, ctx.currentTime);
+                        bgmGain.gain.linearRampToValueAtTime(getBgmTargetGain(), ctx.currentTime + 0.5);
+                    }
+                },
+
+                playJump() {
+                    init();
+                    tone(280, 0.14, 'square', 0.055, 0, 580);
+                },
+                playDoubleJump() {
+                    init();
+                    tone(440, 0.12, 'sine', 0.06, 0, 740);
+                    tone(660, 0.09, 'triangle', 0.04, 0.04, 880);
+                },
+                playBounce() {
+                    init();
+                    tone(240, 0.22, 'triangle', 0.11, 0, 780);
+                },
+                playBoing() {
+                    // Kirpiyə və ya tikanlı gülə dəyəndə şirin "boing" səsi
+                    init();
+                    tone(220, 0.11, 'triangle', 0.11, 0, 480);
+                    tone(460, 0.14, 'sine', 0.09, 0.08, 190);
+                },
+                playCrumble() {
+                    // Kövrək peçenye titrəyəndə/düşəndə kiçik xırçıltı
+                    init();
+                    tone(190, 0.05, 'triangle', 0.06, 0, 120);
+                    tone(150, 0.06, 'triangle', 0.05, 0.05, 95);
+                },
+                playCollect(isStar = false) {
+                    init();
+                    if (isStar) {
+                        tone(784, 0.08, 'square', 0.055, 0);
+                        tone(1046.5, 0.14, 'square', 0.055, 0.07);
+                    } else {
+                        tone(659.25, 0.07, 'triangle', 0.085, 0);
+                        tone(880, 0.11, 'triangle', 0.085, 0.06);
+                    }
+                },
+                playBlockHit() {
+                    init();
+                    tone(523.25, 0.09, 'square', 0.065, 0);
+                    tone(659.25, 0.09, 'square', 0.065, 0.08);
+                    tone(783.99, 0.09, 'square', 0.065, 0.16);
+                    tone(1046.5, 0.22, 'square', 0.065, 0.24);
+                },
+                playBalloonPop() {
+                    init();
+                    tone(360, 0.07, 'sine', 0.12, 0, 920);
+                    tone(659.25, 0.09, 'triangle', 0.08, 0.06);
+                    tone(987.77, 0.16, 'triangle', 0.08, 0.13);
+                },
+                playChestOpen() {
+                    init();
+                    tone(440, 0.09, 'triangle', 0.08, 0);
+                    tone(554.37, 0.09, 'triangle', 0.08, 0.08);
+                    tone(659.25, 0.09, 'triangle', 0.08, 0.16);
+                    tone(880, 0.24, 'square', 0.06, 0.24);
+                },
+                playKeyPickup() {
+                    init();
+                    tone(880, 0.08, 'triangle', 0.09, 0);
+                    tone(1108.73, 0.08, 'triangle', 0.09, 0.07);
+                    tone(1318.51, 0.18, 'triangle', 0.09, 0.14);
+                },
+                playLockedRattle() {
+                    init();
+                    tone(150, 0.06, 'square', 0.045, 0, 110);
+                    tone(135, 0.06, 'square', 0.045, 0.08, 100);
+                },
+                playGateUnlock() {
+                    init();
+                    tone(523.25, 0.1, 'triangle', 0.09, 0);
+                    tone(659.25, 0.1, 'triangle', 0.09, 0.09);
+                    tone(783.99, 0.1, 'triangle', 0.09, 0.18);
+                    tone(1046.5, 0.12, 'square', 0.06, 0.27);
+                    tone(1318.51, 0.28, 'triangle', 0.09, 0.36);
+                },
+                playRespawn() {
+                    init();
+                    tone(360, 0.12, 'sine', 0.07, 0, 480);
+                },
+                playCandleOut() {
+                    init();
+                    tone(480, 0.12, 'triangle', 0.07, 0, 220);
+                },
+                playBirthdaySong() {
+                    init();
+                    if (muted) return;
+                    const notes = [
+                        [261.63, 0.24], [261.63, 0.14], [293.66, 0.42], [261.63, 0.42], [349.23, 0.42], [329.63, 0.72],
+                        [261.63, 0.24], [261.63, 0.14], [293.66, 0.42], [261.63, 0.42], [392.00, 0.42], [349.23, 0.72],
+                        [261.63, 0.24], [261.63, 0.14], [523.25, 0.42], [440.00, 0.42], [349.23, 0.42], [329.63, 0.42], [293.66, 0.65],
+                        [466.16, 0.24], [466.16, 0.14], [440.00, 0.42], [349.23, 0.42], [392.00, 0.42], [349.23, 0.85]
+                    ];
+                    let offset = 0.08;
+                    for (const [f, d] of notes) {
+                        tone(f, d * 0.9, 'square', 0.055, offset);
+                        tone(f * 0.5, d * 0.9, 'triangle', 0.05, offset);
+                        offset += d;
+                    }
+                }
+            };
+        })();
+
+        /* =====================================================================
+           3. DOM ELEMENTLƏRİ VƏ OYUN SABİTLƏRİ
+        ===================================================================== */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const hud = document.getElementById('hud');
+        const touchControls = document.getElementById('touchControls');
+        const heartCountEl = document.getElementById('heartCount');
+        const starCountEl = document.getElementById('starCount');
+        const blockCountEl = document.getElementById('blockCount');
+        const keyHudPill = document.getElementById('keyHudPill');
+        const keyCountEl = document.getElementById('keyCount');
+        const muteBtn = document.getElementById('muteBtn');
+
+        const introOverlay = document.getElementById('introOverlay');
+        const memoryOverlay = document.getElementById('memoryOverlay');
+        const albumOverlay = document.getElementById('albumOverlay');
+        const cakePanel = document.getElementById('cakePanel');
+        const finalOverlay = document.getElementById('finalOverlay');
+        const reopenLetterBtn = document.getElementById('reopenLetterBtn');
+
+        const travelFillEl = document.getElementById('travelFill');
+        const travelPlayerDotEl = document.getElementById('travelPlayerDot');
+        const travelMemoryDotsEl = document.getElementById('travelMemoryDots');
+
+        const micBtn = document.getElementById('micBtn');
+        const manualBlowBtn = document.getElementById('manualBlowBtn');
+        const blowMeterWrap = document.getElementById('blowMeterWrap');
+        const blowMeterFill = document.getElementById('blowMeterFill');
+        const micStatus = document.getElementById('micStatus');
+
+        // Bütün xatirə şəkillərini arxa planda öncədən yüklə (preload)
+        const preloadedImages = [];
+        for (const mem of GAME_CONFIG.memories) {
+            if (mem.image && mem.image.trim() !== "") {
+                const preloadImg = new Image();
+                preloadImg.src = mem.image;
+                preloadedImages.push(preloadImg);
+            }
+        }
+
+        document.title = `Ad Günün Mübarək, ${GAME_CONFIG.girlfriendName}! 🎂`;
+        document.getElementById('introTitle').textContent = GAME_CONFIG.introTitle;
+        document.getElementById('introSubtitle').textContent = GAME_CONFIG.introSubtitle;
+        document.getElementById('finalTitle').textContent = GAME_CONFIG.finalMessageTitle;
+        document.getElementById('finalBody').textContent = GAME_CONFIG.finalMessageBody;
+
+        // Fizika sabitləri
+        const GROUND_Y = 300;
+        const WORLD_WIDTH = 5600;
+        const GRAVITY = 980;
+        const MOVE_SPEED = 165;
+        const JUMP_VEL = -425;
+        const BOUNCE_VEL = -555;
+
+        let viewW = 480;
+        let viewH = 360;
+        let renderScale = 2;
+        let dpr = 1;
+
+        // Oyun vəziyyətləri: 'intro' | 'playing' | 'modal' | 'cake' | 'celebrating'
+        let gameState = 'intro';
+        let timeElapsed = 0;
+
+        // İdarəetmə
+        const input = { left: false, right: false, jumpHeld: false, jumpBuffer: 0 };
+        const keyState = { left: false, right: false, jump: false };
+        const touchState = { left: false, right: false, jump: false };
+
+        function syncInput(triggerJumpIfNew = false) {
+            const prevJump = input.jumpHeld;
+            input.left = keyState.left || touchState.left;
+            input.right = keyState.right || touchState.right;
+            input.jumpHeld = keyState.jump || touchState.jump;
+            if (triggerJumpIfNew && input.jumpHeld && !prevJump) {
+                input.jumpBuffer = 0.14;
+            }
+        }
+
+        function clearInputs() {
+            keyState.left = keyState.right = keyState.jump = false;
+            touchState.left = touchState.right = touchState.jump = false;
+            input.left = input.right = input.jumpHeld = false;
+            input.jumpBuffer = 0;
+            document.getElementById('btnLeft').classList.remove('active');
+            document.getElementById('btnRight').classList.remove('active');
+            document.getElementById('btnJump').classList.remove('active');
+        }
+
+        /* =====================================================================
+           4. RESPONSIVE EKRAN ÖLÇÜLƏNDİRMƏSİ (iPhone Portrait & Landscape)
+        ===================================================================== */
+        function resizeCanvas() {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+
+            if (w < h) {
+                renderScale = w / 340;
+            } else {
+                renderScale = Math.max(1.35, Math.min(h / 365, w / 520));
+            }
+
+            viewW = w / renderScale;
+            viewH = h / renderScale;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+        resizeCanvas();
+
+        /* =====================================================================
+           5. XƏRİTƏ VƏ BÜTÜN YENİ PARKUR ELEMENTLƏRİNİN QURULMASI
+        ===================================================================== */
+        let player = null;
+        let camera = { x: 0, y: 0 };
+
+        let groundSegments = [];
+        let platforms = [];
+        let movingPlatforms = [];
+        let crumblingPlatforms = [];
+        let bouncePads = [];
+        let obstacles = [];
+        let gates = [];
+        let keys = [];
+        let memoryTriggers = [];
+        let collectibles = [];
+        let decorations = [];
+        let clouds = [];
+        let bgStars = [];
+        let particles = [];
+        let fireworks = [];
+        let floatingTexts = [];
+        let cake = null;
+
+        let memoryQueue = [];
+        let openedMemoriesCount = 0;
+        let heartsCollected = 0;
+        let starsCollected = 0;
+        let celebrationTimeouts = [];
+        let albumReturnState = 'playing';
+        let albumReopenFinal = false;
+        let memoryOpenedFromAlbum = false;
+
+        function buildMemoryQueue() {
+            const list = GAME_CONFIG.memories.map((m, i) => ({
+                ...m,
+                originalIndex: i,
+                unlocked: false,
+                foundStyle: null,
+                foundOrder: 0
+            }));
+            if (GAME_CONFIG.shuffleMemories) {
+                for (let i = list.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+            }
+            return list;
+        }
+
+        function initLevel() {
+            memoryQueue = buildMemoryQueue();
+            openedMemoriesCount = 0;
+            heartsCollected = 0;
+            starsCollected = 0;
+            particles = [];
+            fireworks = [];
+            floatingTexts = [];
+
+            player = {
+                x: 64,
+                y: GROUND_Y - 28,
+                w: 22,
+                h: 28,
+                vx: 0,
+                vy: 0,
+                facing: 1,
+                onGround: false,
+                wasOnGround: true,
+                coyote: 0,
+                airJumpsLeft: 1,
+                scaleX: 1,
+                scaleY: 1,
+                dustTimer: 0,
+                walkTimer: 0,
+                lastSafeX: 64,
+                lastSafeY: GROUND_Y - 28,
+                invincibleTimer: 0,
+                knockbackTimer: 0,
+                ridingPlatform: null,
+                celebrateJump: 0
+            };
+
+            camera.x = 0;
+            camera.y = 0;
+
+            // 1. Torpaq hissələri (aralarında hərəkətli və kövrək platformalarla keçilən çay boşluqları)
+            groundSegments = [
+                { x: -100, w: 660 },   // Zona 1a: Başlanğıc çəmənliyi (sonu 560)
+                { x: 645, w: 320 },   // Zona 1b: İlk kirpi və yüksək şar (sonu 965)
+                { x: 1230, w: 380 },   // Zona 2: Göbələk və sandıq qülləsi (sonu 1610)
+                { x: 1870, w: 690 },   // Zona 3: 1-ci Kilidli Qapı və Açar qülləsi (sonu 2560)
+                { x: 2810, w: 500 },   // Zona 4a: İki mərtəbəli bağça (sonu 3310)
+                { x: 3660, w: 420 },   // Zona 4b: İkinci sandıq meydanı (sonu 4080)
+                { x: 4270, w: 1450 }   // Zona 5 & 6: 2-ci Açar parkuru, 2-ci Qapı və Final Tort Meydanı
+            ];
+
+            // 2. Sabit taxta platformalar
+            platforms = [
+                // Zona 1
+                { x: 430, y: GROUND_Y - 56, w: 96 },
+                { x: 700, y: GROUND_Y - 60, w: 112 },
+                { x: 830, y: GROUND_Y - 115, w: 96 },
+
+                // Zona 2 (yüksək sandıq marşrutu + eniş)
+                { x: 1320, y: GROUND_Y - 125, w: 120 },
+                { x: 1475, y: GROUND_Y - 155, w: 110 },
+                { x: 1460, y: GROUND_Y - 58, w: 92 },
+
+                // Zona 3 (1-ci Açarın yüksək platforması)
+                { x: 1970, y: GROUND_Y - 58, w: 96 },
+                { x: 2200, y: GROUND_Y - 158, w: 126 },
+
+                // Zona 4 (yüksək bonus marşrutu + 2-ci sandıq)
+                { x: 2910, y: GROUND_Y - 126, w: 105 },
+                { x: 3165, y: GROUND_Y - 158, w: 120 },
+                { x: 3730, y: GROUND_Y - 58, w: 100 },
+                { x: 3875, y: GROUND_Y - 108, w: 115 },
+
+                // Zona 5 (2-ci Açarın final parkuru)
+                { x: 4390, y: GROUND_Y - 122, w: 96 },
+                { x: 4748, y: GROUND_Y - 174, w: 102 }
+            ];
+
+            // 3. Hərəkət edən bulud/taxta platformalar (Horizontal və Vertical)
+            movingPlatforms = [
+                // Zona 2 girişi (sağa-sola)
+                {
+                    baseX: 1055, baseY: GROUND_Y - 44, w: 84, h: 14,
+                    ampX: 65, ampY: 0, speed: 1.45, phase: 0, style: 'cloud',
+                    x: 1055, y: GROUND_Y - 44, prevX: 1055, prevY: GROUND_Y - 44, dx: 0, dy: 0
+                },
+                // Zona 3: 1-ci Açara qaldıran lift-bulud (yuxarı-aşağı)
+                {
+                    baseX: 2095, baseY: GROUND_Y - 104, w: 76, h: 14,
+                    ampX: 0, ampY: 42, speed: 1.75, phase: 0.5, style: 'cloud',
+                    x: 2095, y: GROUND_Y - 104, prevX: 2095, prevY: GROUND_Y - 104, dx: 0, dy: 0
+                },
+                // Zona 4 girişi (sağa-sola taxta)
+                {
+                    baseX: 2645, baseY: GROUND_Y - 38, w: 82, h: 14,
+                    ampX: 55, ampY: 0, speed: 1.55, phase: 1.2, style: 'wood',
+                    x: 2645, y: GROUND_Y - 38, prevX: 2645, prevY: GROUND_Y - 38, dx: 0, dy: 0
+                },
+                // Zona 4 ortası (yuxarı-aşağı)
+                {
+                    baseX: 3450, baseY: GROUND_Y - 64, w: 76, h: 14,
+                    ampX: 0, ampY: 34, speed: 1.8, phase: 2.1, style: 'cloud',
+                    x: 3450, y: GROUND_Y - 64, prevX: 3450, prevY: GROUND_Y - 64, dx: 0, dy: 0
+                },
+                // Zona 5 girişi (sağa-sola)
+                {
+                    baseX: 4136, baseY: GROUND_Y - 38, w: 78, h: 14,
+                    ampX: 36, ampY: 0, speed: 1.65, phase: 0.4, style: 'wood',
+                    x: 4136, y: GROUND_Y - 38, prevX: 4136, prevY: GROUND_Y - 38, dx: 0, dy: 0
+                },
+                // Zona 5 yüksək 2-ci Açar yolu (sağa-sola bulud)
+                {
+                    baseX: 4635, baseY: GROUND_Y - 158, w: 74, h: 14,
+                    ampX: 22, ampY: 0, speed: 1.9, phase: 1.0, style: 'cloud',
+                    x: 4635, y: GROUND_Y - 158, prevX: 4635, prevY: GROUND_Y - 158, dx: 0, dy: 0
+                }
+            ];
+
+            // 4. Titrəyib düşən kövrək peçenye platformaları (1.2s titrəmə -> düşmə -> 3s sonra geri dönmə)
+            const crumbleCoords = [
+                { x: 1645, y: GROUND_Y - 32, w: 72 },
+                { x: 1755, y: GROUND_Y - 46, w: 72 },
+                { x: 3055, y: GROUND_Y - 142, w: 72 }, // Yüksək bonus marşrutu
+                { x: 3342, y: GROUND_Y - 34, w: 70 },
+                { x: 3562, y: GROUND_Y - 52, w: 70 },
+                { x: 4516, y: GROUND_Y - 142, w: 72 }  // 2-ci Açar parkuru
+            ];
+            crumblingPlatforms = crumbleCoords.map(c => ({
+                x: c.x, y: c.y, w: c.w, h: 14,
+                state: 'idle', // 'idle' | 'shaking' | 'falling'
+                timer: 0,
+                fallY: 0,
+                fallVy: 0,
+                popTimer: 0
+            }));
+
+            // 5. Yaylı göbələklər (yüksək mərtəbələrə çıxış)
+            bouncePads = [
+                { x: 1260, y: GROUND_Y - 16, w: 28, h: 16, squish: 0 },
+                { x: 2845, y: GROUND_Y - 16, w: 28, h: 16, squish: 0 },
+                { x: 4325, y: GROUND_Y - 16, w: 28, h: 16, squish: 0 }
+            ];
+
+            // 6. Şirin maneələr: gəzən tikanlı kirpilər və yerində duran tikanlı güllər
+            obstacles = [
+                { type: 'hedgehog', x: 750, y: GROUND_Y - 18, w: 24, h: 18, minX: 680, maxX: 870, vx: 36, facing: 1, walk: 0 },
+                { type: 'thorn', x: 1360, y: GROUND_Y - 22, w: 20, h: 22, phase: 0 },
+                { type: 'hedgehog', x: 2040, y: GROUND_Y - 18, w: 24, h: 18, minX: 1930, maxX: 2170, vx: 38, facing: 1, walk: 1.2 },
+                { type: 'thorn', x: 2990, y: GROUND_Y - 22, w: 20, h: 22, phase: 1.4 },
+                { type: 'hedgehog', x: 3140, y: GROUND_Y - 18, w: 24, h: 18, minX: 3060, maxX: 3245, vx: 40, facing: -1, walk: 0.5 },
+                { type: 'hedgehog', x: 3860, y: GROUND_Y - 18, w: 24, h: 18, minX: 3720, maxX: 4005, vx: 40, facing: 1, walk: 2.1 },
+                { type: 'thorn', x: 4465, y: GROUND_Y - 22, w: 20, h: 22, phase: 0.7 },
+                { type: 'thorn', x: 4685, y: GROUND_Y - 22, w: 20, h: 22, phase: 2.3 }
+            ];
+
+            // 7. İntuitiv Kilidli Gül/Ürək Qapıları (Yazısız/Pop-upsız!)
+            gates = [
+                {
+                    id: 1,
+                    x: 2390, y: GROUND_Y - 148, w: 36, h: 148,
+                    state: 'locked', // 'locked' | 'unlocking' | 'open'
+                    openProgress: 0,
+                    shakeTimer: 0,
+                    rattleCooldown: 0
+                },
+                {
+                    id: 2,
+                    x: 4860, y: GROUND_Y - 148, w: 36, h: 148,
+                    state: 'locked',
+                    openProgress: 0,
+                    shakeTimer: 0,
+                    rattleCooldown: 0
+                }
+            ];
+
+            // 8. Qızılı Açarlar (Hər biri öz qapısının üstündəki parkur platformasında parıldayır)
+            keys = [
+                {
+                    id: 1,
+                    x: 2263, y: GROUND_Y - 190,
+                    baseX: 2263, baseY: GROUND_Y - 190,
+                    state: 'world', // 'world' | 'following' | 'unlocking' | 'used'
+                    targetGate: null,
+                    unlockT: 0, startX: 0, startY: 0,
+                    phase: 0
+                },
+                {
+                    id: 2,
+                    x: 4798, y: GROUND_Y - 206,
+                    baseX: 4798, baseY: GROUND_Y - 206,
+                    state: 'world',
+                    targetGate: null,
+                    unlockT: 0, startX: 0, startY: 0,
+                    phase: 1.5
+                }
+            ];
+
+            // 9. Xatirə Tetikləyiciləri — 3 fərqli üslubda qarışıq:
+            // 'block' (Klassik altdan vurulan qutu), 'balloon' (Uçan ürək-şar), 'chest' (Sehirli sandıq)
+            const presetMemories = [
+                { style: 'block', x: 280, y: GROUND_Y - 70, w: 28, h: 28 },
+                { style: 'balloon', x: 878, y: GROUND_Y - 158, w: 26, h: 30 },
+                { style: 'chest', x: 1515, y: GROUND_Y - 179, w: 30, h: 24 },
+                { style: 'block', x: 2238, y: GROUND_Y - 70, w: 28, h: 28 },
+                { style: 'balloon', x: 3225, y: GROUND_Y - 202, w: 26, h: 30 },
+                { style: 'chest', x: 3918, y: GROUND_Y - 132, w: 30, h: 24 }
+            ];
+
+            const totalMemories = Math.max(1, GAME_CONFIG.memories.length);
+            const extraStyles = ['block', 'balloon', 'chest'];
+            memoryTriggers = [];
+            for (let i = 0; i < totalMemories; i++) {
+                let cfg;
+                if (i < presetMemories.length) {
+                    cfg = presetMemories[i];
+                } else {
+                    // 6-dan çox xatirə əlavə olunsa, final meydanına əlavə qutu/şar/sandıq düz
+                    const st = extraStyles[i % 3];
+                    const ex = 4960 + (i - presetMemories.length) * 78;
+                    const ey = st === 'block' ? GROUND_Y - 70 : (st === 'balloon' ? GROUND_Y - 82 : GROUND_Y - 24);
+                    cfg = { style: st, x: ex, y: ey, w: st === 'chest' ? 30 : 28, h: st === 'chest' ? 24 : 28 };
+                }
+                memoryTriggers.push({
+                    ...cfg,
+                    opened: false,
+                    bumpY: 0,
+                    bumpVel: 0,
+                    openAnim: 0,
+                    phase: i * 1.1
+                });
+            }
+
+            // 10. Toplanan ürəklər və ulduzlar (eyni zamanda yuxarıdakı açarlara vizual istiqamət verir)
+            collectibles = [];
+            const addArc = (startX, baseY, count, stepX, arcH, type = 'heart') => {
+                for (let i = 0; i < count; i++) {
+                    const t = count > 1 ? i / (count - 1) : 0.5;
+                    const yOff = Math.sin(t * Math.PI) * arcH;
+                    collectibles.push({
+                        x: startX + i * stepX,
+                        y: baseY - yOff,
+                        type,
+                        collected: false,
+                        phase: i * 0.6
+                    });
+                }
+            };
+
+            addArc(155, GROUND_Y - 28, 3, 32, 16, 'heart');
+            addArc(442, GROUND_Y - 82, 3, 30, 12, 'star');
+            addArc(718, GROUND_Y - 88, 3, 28, 12, 'heart');
+            addArc(1055, GROUND_Y - 76, 3, 34, 16, 'heart');
+            addArc(1335, GROUND_Y - 152, 3, 32, 14, 'star');  // Sandıq #1 yolu
+            addArc(1660, GROUND_Y - 64, 2, 36, 10, 'heart');
+            addArc(1772, GROUND_Y - 78, 2, 36, 10, 'star');
+            // 1-ci Açarın qülləsinə yönləndirən ulduz izi
+            addArc(1988, GROUND_Y - 88, 3, 28, 14, 'star');
+            addArc(2116, GROUND_Y - 140, 2, 34, 10, 'star');
+            // Zona 4 (həm alt yol, həm üst bonus yolu)
+            addArc(2650, GROUND_Y - 72, 3, 32, 14, 'heart');
+            addArc(2925, GROUND_Y - 154, 3, 28, 12, 'star');
+            addArc(3068, GROUND_Y - 170, 2, 36, 12, 'star');
+            addArc(2915, GROUND_Y - 30, 3, 34, 14, 'heart');
+            addArc(3468, GROUND_Y - 108, 2, 36, 12, 'heart');
+            addArc(3745, GROUND_Y - 86, 3, 28, 10, 'star');
+            // 2-ci Açarın parkuruna yönləndirən ulduz izi
+            addArc(4408, GROUND_Y - 150, 3, 28, 12, 'star');
+            addArc(4536, GROUND_Y - 172, 2, 34, 10, 'star');
+            addArc(4650, GROUND_Y - 188, 2, 34, 10, 'star');
+            // Final bayram meydanı
+            addArc(4980, GROUND_Y - 34, 5, 36, 20, 'heart');
+
+            // 11. Dekorasiyalar (ağaclar, güllər, işarə lövhəsi, bayram şarları)
+            decorations = [
+                { type: 'sign', x: 112, y: GROUND_Y },
+                { type: 'tree', x: 205, y: GROUND_Y, tint: 0 },
+                { type: 'tree', x: 660, y: GROUND_Y, tint: 1 },
+                { type: 'tree', x: 1415, y: GROUND_Y, tint: 0 },
+                { type: 'tree', x: 1905, y: GROUND_Y, tint: 1 },
+                { type: 'tree', x: 2475, y: GROUND_Y, tint: 0 },
+                { type: 'tree', x: 2890, y: GROUND_Y, tint: 1 },
+                { type: 'tree', x: 3695, y: GROUND_Y, tint: 0 },
+                { type: 'tree', x: 4380, y: GROUND_Y, tint: 1 },
+                { type: 'tree', x: 4935, y: GROUND_Y, tint: 0 },
+                { type: 'balloon', x: 5095, y: GROUND_Y - 90, color: '#ff6b9d' },
+                { type: 'balloon', x: 5138, y: GROUND_Y - 112, color: '#ffd166' },
+                { type: 'balloon', x: 5405, y: GROUND_Y - 104, color: '#c77dff' },
+                { type: 'balloon', x: 5448, y: GROUND_Y - 86, color: '#6ee7b7' }
+            ];
+
+            for (const seg of groundSegments) {
+                for (let fx = Math.max(20, seg.x + 18); fx < seg.x + seg.w - 18; fx += 58) {
+                    if (Math.abs(fx - 5280) < 95) continue;
+                    if (Math.abs(fx - 2408) < 42 || Math.abs(fx - 4878) < 42) continue;
+                    decorations.push({
+                        type: 'flower',
+                        x: fx + (fx % 17),
+                        y: GROUND_Y,
+                        color: ['#ff8fab', '#ffd166', '#cdb4db', '#fff'][Math.floor(fx) % 4]
+                    });
+                }
+            }
+
+            // Buludlar
+            clouds = [];
+            for (let cx = 40; cx < WORLD_WIDTH + 300; cx += 195) {
+                clouds.push({
+                    x: cx + (cx % 47),
+                    y: 28 + (cx % 72),
+                    scale: 0.8 + ((cx % 3) * 0.22),
+                    speed: 4 + (cx % 5)
+                });
+            }
+
+            // Səmadakı ulduzlar
+            bgStars = [];
+            for (let i = 0; i < 76; i++) {
+                bgStars.push({
+                    x: (i * 137) % 1000,
+                    y: 10 + ((i * 53) % 148),
+                    phase: i * 0.9,
+                    size: (i % 4 === 0) ? 2 : 1,
+                    sparkle: (i % 3 === 0)
+                });
+            }
+
+            // 12. Final Ad Günü Tortu (5 şamlı)
+            cake = {
+                x: 5255,
+                y: GROUND_Y,
+                w: 84,
+                h: 64,
+                blowProgress: 0,
+                blowIntensity: 0,
+                extinguished: false,
+                candles: [
+                    { dx: 14, lit: true },
+                    { dx: 28, lit: true },
+                    { dx: 42, lit: true },
+                    { dx: 56, lit: true },
+                    { dx: 70, lit: true }
+                ]
+            };
+
+            // Mini səyahət zolağında xatirə nöqtələrini yerləşdir
+            travelMemoryDotsEl.innerHTML = '';
+            const span = Math.max(1, cake.x - 64);
+            memoryTriggers.forEach((m) => {
+                const pct = Math.max(3, Math.min(96, ((m.x - 64) / span) * 100));
+                const dot = document.createElement('span');
+                dot.className = 'travel-memory-dot';
+                dot.style.left = `${pct.toFixed(2)}%`;
+                m.dotEl = dot;
+                travelMemoryDotsEl.appendChild(dot);
+            });
+
+            updateHUD();
+            updateTravelBar();
+        }
+
+        function updateTravelBar() {
+            if (!player || !cake) return;
+            const span = Math.max(1, cake.x - 64);
+            const pct = Math.max(0, Math.min(100, ((player.x - 64) / span) * 100));
+            travelFillEl.style.width = `${pct.toFixed(1)}%`;
+            travelPlayerDotEl.style.left = `${pct.toFixed(1)}%`;
+        }
+
+        function updateHUD() {
+            heartCountEl.textContent = heartsCollected;
+            starCountEl.textContent = starsCollected;
+            blockCountEl.textContent = `${openedMemoriesCount}/${memoryTriggers.length}`;
+
+            for (const m of memoryTriggers) {
+                if (m.dotEl) {
+                    m.dotEl.classList.toggle('opened', !!m.opened);
+                }
+            }
+
+            const carriedKeys = keys.filter(k => k.state === 'following').length;
+            if (carriedKeys > 0) {
+                keyCountEl.textContent = carriedKeys;
+                keyHudPill.classList.remove('hidden');
+            } else {
+                keyHudPill.classList.add('hidden');
+            }
+        }
+
+        /* =====================================================================
+           6. İDARƏETMƏ (KLAVİATURA + MULTI-TOUCH iOS SAFARI)
+        ===================================================================== */
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space'].includes(e.code)) {
+                e.preventDefault();
+            }
+            if (gameState === 'modal' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
+                closeMemoryModal();
+                return;
+            }
+            if (gameState === 'album' && e.code === 'Escape') {
+                closeAlbumModal();
+                return;
+            }
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keyState.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keyState.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+                const wasHeld = keyState.jump;
+                keyState.jump = true;
+                if (!wasHeld) syncInput(true);
+                return;
+            }
+            syncInput(false);
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') keyState.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') keyState.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') keyState.jump = false;
+            syncInput(false);
+        });
+
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+        const btnJump = document.getElementById('btnJump');
+
+        function hitRect(x, y, el, pad = 10) {
+            const r = el.getBoundingClientRect();
+            return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+        }
+
+        function processTouches(e) {
+            if (gameState !== 'playing') return;
+            e.preventDefault();
+            Sound.unlock();
+
+            let l = false, r = false, j = false;
+            for (let i = 0; i < e.touches.length; i++) {
+                const t = e.touches[i];
+                if (hitRect(t.clientX, t.clientY, btnLeft)) l = true;
+                if (hitRect(t.clientX, t.clientY, btnRight)) r = true;
+                if (hitRect(t.clientX, t.clientY, btnJump)) j = true;
+            }
+
+            const jumpJustPressed = j && !touchState.jump;
+            touchState.left = l;
+            touchState.right = r;
+            touchState.jump = j;
+
+            btnLeft.classList.toggle('active', l);
+            btnRight.classList.toggle('active', r);
+            btnJump.classList.toggle('active', j);
+
+            syncInput(jumpJustPressed);
+        }
+
+        touchControls.addEventListener('touchstart', processTouches, { passive: false });
+        touchControls.addEventListener('touchmove', processTouches, { passive: false });
+        touchControls.addEventListener('touchend', processTouches, { passive: false });
+        touchControls.addEventListener('touchcancel', processTouches, { passive: false });
+
+        function bindMouseBtn(el, prop, isJump = false) {
+            el.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                Sound.unlock();
+                const was = touchState[prop];
+                touchState[prop] = true;
+                el.classList.add('active');
+                syncInput(isJump && !was);
+            });
+            const release = () => {
+                touchState[prop] = false;
+                el.classList.remove('active');
+                syncInput(false);
+            };
+            el.addEventListener('mouseup', release);
+            el.addEventListener('mouseleave', release);
+        }
+        bindMouseBtn(btnLeft, 'left');
+        bindMouseBtn(btnRight, 'right');
+        bindMouseBtn(btnJump, 'jump', true);
+
+        canvas.addEventListener('pointerdown', () => {
+            if (gameState === 'cake' && cake && !cake.extinguished) {
+                triggerManualBlow();
+            }
+        });
+
+        /* =====================================================================
+           7. PARTİKULLAR, KONFETTİ VƏ ATƏŞFƏŞANLIQ
+        ===================================================================== */
+        function spawnBurst(x, y, colors, count = 10, speed = 110) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const spd = speed * (0.5 + Math.random() * 0.7);
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd - 40,
+                    size: 3 + Math.floor(Math.random() * 3),
+                    color: colors[i % colors.length],
+                    life: 0.45 + Math.random() * 0.35,
+                    maxLife: 0.8,
+                    gravity: 260
+                });
+            }
+        }
+
+        function spawnSmoke(x, y) {
+            for (let i = 0; i < 6; i++) {
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 6,
+                    y: y - Math.random() * 4,
+                    vx: (Math.random() - 0.5) * 16 + 10,
+                    vy: -25 - Math.random() * 25,
+                    size: 4 + Math.random() * 3,
+                    color: '#f3eef8',
+                    life: 0.8 + Math.random() * 0.5,
+                    maxLife: 1.3,
+                    gravity: -10
+                });
+            }
+        }
+
+        function spawnDoubleJumpPuff(x, y) {
+            const puffColors = ['#ffb3c6', '#fff0f5', '#ffd6e0'];
+            for (let i = 0; i < 5; i++) {
+                const spread = (i - 2) * 28 + (Math.random() - 0.5) * 14;
+                particles.push({
+                    x: x + (Math.random() - 0.5) * 8,
+                    y: y - 2,
+                    vx: spread,
+                    vy: 15 + Math.random() * 25,
+                    size: 3 + (i % 2),
+                    color: puffColors[i % puffColors.length],
+                    life: 0.35 + Math.random() * 0.2,
+                    maxLife: 0.55,
+                    gravity: 90
+                });
+            }
+            for (let i = 0; i < 2; i++) {
+                particles.push({
+                    x: x + (i === 0 ? -5 : 5),
+                    y: y - 1,
+                    vx: (i === 0 ? -24 : 24),
+                    vy: -12 - Math.random() * 16,
+                    size: 4,
+                    shape: 'heart',
+                    scale: 0.52,
+                    color: '#ff6b9d',
+                    life: 0.45,
+                    maxLife: 0.45,
+                    gravity: 70
+                });
+            }
+        }
+
+        function spawnWindStreak(x, y) {
+            const colors = ['#ffffff', '#ccf2ff', '#e8f9ff'];
+            particles.push({
+                x,
+                y: y + (Math.random() - 0.5) * 8,
+                vx: 145 + Math.random() * 90,
+                vy: (Math.random() - 0.5) * 34,
+                w: 6 + Math.floor(Math.random() * 6),
+                h: 2,
+                size: 2,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                life: 0.30 + Math.random() * 0.16,
+                maxLife: 0.46,
+                gravity: 0
+            });
+        }
+
+        function spawnFloatingText(x, y, text, color = '#fff9f2') {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                vy: -34,
+                life: 0.95,
+                maxLife: 0.95
+            });
+        }
+
+        function launchFirework(forceHeart = null) {
+            const fx = camera.x + 50 + Math.random() * (viewW - 100);
+            const fy = 40 + Math.random() * 140;
+            const palette = ['#ff6b9d', '#ffd166', '#6ee7b7', '#c77dff', '#72efdd', '#ffffff'];
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            const isHeart = forceHeart !== null ? forceHeart : (Math.random() < 0.5);
+
+            if (isHeart) {
+                const heartPalette = ['#ff4d88', '#ff8fab', '#ffd166', '#ff6b9d', '#ffffff'];
+                const count = 28;
+                const scale = 4.5 + Math.random() * 1.1;
+                for (let i = 0; i < count; i++) {
+                    const t = (Math.PI * 2 * i) / count;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                    const jitter = 0.92 + Math.random() * 0.16;
+                    fireworks.push({
+                        x: fx,
+                        y: fy,
+                        vx: hx * scale * jitter,
+                        vy: hy * scale * jitter,
+                        color: i % 5 === 0 ? '#ffffff' : heartPalette[i % 4],
+                        size: i % 2 === 0 ? 4 : 3,
+                        life: 1.05 + Math.random() * 0.4,
+                        maxLife: 1.45,
+                        gravity: 24,
+                        drag: 0.962,
+                        isHeart: true
+                    });
+                }
+                for (let i = 0; i < 6; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 18 + Math.random() * 28;
+                    fireworks.push({
+                        x: fx,
+                        y: fy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        color: '#ffd166',
+                        size: 2,
+                        life: 0.65 + Math.random() * 0.3,
+                        maxLife: 0.95,
+                        gravity: 20,
+                        drag: 0.96,
+                        isHeart: true
+                    });
+                }
+            } else {
+                for (let i = 0; i < 22; i++) {
+                    const ang = (Math.PI * 2 * i) / 22 + Math.random() * 0.2;
+                    const spd = 45 + Math.random() * 95;
+                    fireworks.push({
+                        x: fx,
+                        y: fy,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd,
+                        color: Math.random() > 0.3 ? color : '#fff',
+                        size: 3 + (i % 2),
+                        life: 0.85 + Math.random() * 0.55,
+                        maxLife: 1.4,
+                        gravity: 65,
+                        drag: 0.985,
+                        isHeart: false
+                    });
+                }
+            }
+        }
+
+        function spawnConfetti() {
+            const colors = ['#ff6b9d', '#ffd166', '#6ee7b7', '#c77dff', '#ff9f1c', '#ffffff'];
+            for (let i = 0; i < 5; i++) {
+                particles.push({
+                    x: camera.x + Math.random() * viewW,
+                    y: camera.y - 10,
+                    vx: (Math.random() - 0.5) * 45,
+                    vy: 40 + Math.random() * 65,
+                    size: 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 2.8,
+                    maxLife: 2.8,
+                    gravity: 18
+                });
+            }
+        }
+
+        /* =====================================================================
+           8. MİKROFON İNTEQRASİYASI (ŞAMLARI ÜFÜRÜB SÖNDÜRMƏK)
+        ===================================================================== */
+        let micStream = null;
+        let micAudioCtx = null;
+        let micAnalyser = null;
+        let micDataTime = null;
+        let micDataFreq = null;
+        let micActive = false;
+        let manualBlowing = false;
+
+        async function startMicrophone() {
+            Sound.unlock();
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                micStatus.textContent = "Bu brauzer mikrofonu dəstəkləmir. Aşağıdakı düymə ilə söndürə bilərsən ♥";
+                return;
+            }
+
+            try {
+                micStatus.textContent = "Mikrofon açılır...";
+                micStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                });
+
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                micAudioCtx = new AudioCtx();
+                if (micAudioCtx.state === 'suspended') await micAudioCtx.resume();
+
+                const source = micAudioCtx.createMediaStreamSource(micStream);
+                micAnalyser = micAudioCtx.createAnalyser();
+                micAnalyser.fftSize = 512;
+                micAnalyser.smoothingTimeConstant = 0.25;
+                source.connect(micAnalyser);
+
+                micDataTime = new Uint8Array(micAnalyser.fftSize);
+                micDataFreq = new Uint8Array(micAnalyser.frequencyBinCount);
+                micActive = true;
+
+                blowMeterWrap.classList.add('visible');
+                micBtn.textContent = "🌬️ İndi Mikrofona Üfür!";
+                micStatus.textContent = "Mikrofon aktivdir — telefona yaxınlaşdırıb güclü üfür!";
+            } catch (err) {
+                micStatus.textContent = "Mikrofon icazəsi verilmədi. Narahat olma, tortun üzərinə və ya sarı düyməyə toxun ♥";
+            }
+        }
+
+        function stopMicrophone() {
+            micActive = false;
+            if (micStream) {
+                micStream.getTracks().forEach(t => t.stop());
+                micStream = null;
+            }
+            if (micAudioCtx) {
+                micAudioCtx.close().catch(() => { });
+                micAudioCtx = null;
+            }
+            micAnalyser = null;
+        }
+
+        function measureMicBlow() {
+            if (!micActive || !micAnalyser) return 0;
+            micAnalyser.getByteTimeDomainData(micDataTime);
+            micAnalyser.getByteFrequencyData(micDataFreq);
+
+            let sumSq = 0;
+            for (let i = 0; i < micDataTime.length; i++) {
+                const v = (micDataTime[i] - 128) / 128;
+                sumSq += v * v;
+            }
+            const rms = Math.sqrt(sumSq / micDataTime.length);
+
+            let windEnergy = 0;
+            const limit = Math.min(40, micDataFreq.length);
+            for (let i = 1; i < limit; i++) windEnergy += micDataFreq[i];
+            windEnergy /= (limit * 255);
+
+            const combined = rms * 2.2 + windEnergy * 0.9;
+            return Math.max(0, combined - 0.16);
+        }
+
+        function triggerManualBlow() {
+            if (!cake || cake.extinguished) return;
+            Sound.unlock();
+            manualBlowing = true;
+            blowMeterWrap.classList.add('visible');
+            micStatus.textContent = "Arzun çin olsun... ✨";
+        }
+
+        function clearCelebrationTimeouts() {
+            while (celebrationTimeouts.length > 0) {
+                clearTimeout(celebrationTimeouts.pop());
+            }
+        }
+
+        function extinguishAllCandles() {
+            if (!cake || cake.extinguished) return;
+            cake.extinguished = true;
+            manualBlowing = false;
+            stopMicrophone();
+            Sound.stopBgm();
+
+            // Hələ yanılı qalan şamlar varsa söndür
+            cake.candles.forEach((c) => {
+                if (c.lit) {
+                    c.lit = false;
+                    Sound.playCandleOut();
+                    spawnSmoke(cake.x + c.dx, cake.y - cake.h - 14);
+                }
+            });
+
+            cakePanel.classList.add('hidden');
+            gameState = 'celebrating';
+
+            celebrationTimeouts.push(setTimeout(() => {
+                Sound.playBirthdaySong();
+                launchFirework(true);
+                celebrationTimeouts.push(setTimeout(() => launchFirework(false), 350));
+                celebrationTimeouts.push(setTimeout(() => launchFirework(true), 700));
+            }, 420));
+
+            celebrationTimeouts.push(setTimeout(() => {
+                finalOverlay.classList.remove('hidden');
+                startFinalTypewriter();
+            }, 1900));
+        }
+
+        /* =====================================================================
+           9. XATİRƏ MODALI, ALBOM, TYPEWRITER VƏ DÜYMƏ HADİSƏLƏRİ
+        ===================================================================== */
+        const finalBodyEl = document.getElementById('finalBody');
+        const finalTapHintEl = document.getElementById('finalTapHint');
+        let typewriterTimer = null;
+        let typewriterDone = false;
+
+        function startFinalTypewriter() {
+            if (typewriterTimer) {
+                clearInterval(typewriterTimer);
+                typewriterTimer = null;
+            }
+            const fullText = GAME_CONFIG.finalMessageBody || '';
+            let idx = 0;
+            typewriterDone = false;
+            finalBodyEl.textContent = '';
+            finalBodyEl.classList.add('typing');
+            finalTapHintEl.classList.remove('hidden');
+
+            typewriterTimer = setInterval(() => {
+                idx++;
+                finalBodyEl.textContent = fullText.slice(0, idx);
+                if (idx >= fullText.length) {
+                    finishFinalTypewriter();
+                }
+            }, 26);
+        }
+
+        function finishFinalTypewriter() {
+            if (typewriterTimer) {
+                clearInterval(typewriterTimer);
+                typewriterTimer = null;
+            }
+            finalBodyEl.textContent = GAME_CONFIG.finalMessageBody || '';
+            finalBodyEl.classList.remove('typing');
+            finalTapHintEl.classList.add('hidden');
+            typewriterDone = true;
+        }
+
+        document.getElementById('finalCard').addEventListener('pointerdown', (e) => {
+            if (!typewriterDone && !e.target.closest('button')) {
+                finishFinalTypewriter();
+            }
+        });
+
+        function openMemoryModal(memoryIndex, style, fromAlbum = false, memOverride = null) {
+            gameState = 'modal';
+            memoryOpenedFromAlbum = fromAlbum;
+            clearInputs();
+
+            const mem = memOverride || memoryQueue[memoryIndex - 1] || GAME_CONFIG.memories[0];
+            const useStyle = style || mem.foundStyle || 'block';
+            const badgeIcon = useStyle === 'balloon' ? '🎈' : (useStyle === 'chest' ? '✨' : '🎁');
+            document.getElementById('memoryBadge').textContent = `${badgeIcon} Xatirə #${memoryIndex}`;
+            document.getElementById('memoryTitle').textContent = mem.title || "Gözəl bir xatirə ♥";
+            document.getElementById('memoryText').textContent = mem.text || "";
+            document.getElementById('continueBtn').textContent = fromAlbum ? '← Alboma qayıt' : 'Davam et ♥';
+
+            const photoWrap = document.getElementById('memoryPhotoWrap');
+            const imgEl = document.getElementById('memoryImg');
+            const bgImgEl = document.getElementById('polaroidBgImg');
+
+            if (mem.image && mem.image.trim() !== "") {
+                photoWrap.style.display = 'block';
+                imgEl.onload = () => { photoWrap.style.display = 'block'; };
+                imgEl.onerror = () => { photoWrap.style.display = 'none'; };
+                imgEl.src = mem.image;
+                bgImgEl.src = mem.image;
+            } else {
+                photoWrap.style.display = 'none';
+                imgEl.removeAttribute('src');
+                bgImgEl.removeAttribute('src');
+            }
+
+            memoryOverlay.classList.remove('hidden');
+        }
+
+        function closeMemoryModal() {
+            if (gameState !== 'modal') return;
+            memoryOverlay.classList.add('hidden');
+            clearInputs();
+            if (memoryOpenedFromAlbum) {
+                memoryOpenedFromAlbum = false;
+                albumOverlay.classList.remove('hidden');
+                gameState = 'album';
+            } else {
+                gameState = 'playing';
+            }
+        }
+
+        function renderAlbumGrid() {
+            const grid = document.getElementById('albumGrid');
+            const unlockedCount = memoryQueue.filter(m => m.unlocked).length;
+            document.getElementById('albumSubtitle').textContent = `${unlockedCount}/${memoryQueue.length} xatirə kəşf edilib`;
+            grid.innerHTML = '';
+
+            memoryQueue.forEach((mem, idx) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'album-item' + (mem.unlocked ? '' : ' locked');
+
+                const thumb = document.createElement('div');
+                thumb.className = 'album-thumb';
+
+                const title = document.createElement('div');
+                title.className = 'album-item-title';
+
+                if (mem.unlocked) {
+                    if (mem.image && mem.image.trim() !== '') {
+                        const img = document.createElement('img');
+                        img.src = mem.image;
+                        img.alt = mem.title || `Xatirə #${idx + 1}`;
+                        thumb.appendChild(img);
+                    } else {
+                        const icon = document.createElement('span');
+                        icon.className = 'album-lock-icon';
+                        icon.textContent = '💌';
+                        thumb.appendChild(icon);
+                    }
+                    title.textContent = mem.title || `Xatirə #${idx + 1}`;
+                    card.addEventListener('click', () => {
+                        Sound.unlock();
+                        albumOverlay.classList.add('hidden');
+                        openMemoryModal(mem.foundOrder || (idx + 1), mem.foundStyle || 'block', true, mem);
+                    });
+                } else {
+                    const lockIcon = document.createElement('span');
+                    lockIcon.className = 'album-lock-icon';
+                    lockIcon.textContent = '🔒';
+                    thumb.appendChild(lockIcon);
+                    title.textContent = `Xatirə #${idx + 1} — Hələ tapılmayıb`;
+                    card.disabled = true;
+                }
+
+                card.appendChild(thumb);
+                card.appendChild(title);
+                grid.appendChild(card);
+            });
+        }
+
+        function openAlbumModal() {
+            if (gameState === 'intro' || gameState === 'modal' || gameState === 'album') return;
+            albumReturnState = gameState;
+            albumReopenFinal = !finalOverlay.classList.contains('hidden');
+            if (albumReopenFinal) finalOverlay.classList.add('hidden');
+            clearInputs();
+            gameState = 'album';
+            renderAlbumGrid();
+            albumOverlay.classList.remove('hidden');
+        }
+
+        function closeAlbumModal() {
+            if (gameState !== 'album') return;
+            albumOverlay.classList.add('hidden');
+            clearInputs();
+            gameState = albumReturnState || 'playing';
+            if (albumReopenFinal) {
+                albumReopenFinal = false;
+                finalOverlay.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('albumHudBtn').addEventListener('click', () => {
+            Sound.unlock();
+            openAlbumModal();
+        });
+
+        document.getElementById('albumFromFinalBtn').addEventListener('click', () => {
+            Sound.unlock();
+            openAlbumModal();
+        });
+
+        document.getElementById('closeAlbumBtn').addEventListener('click', () => {
+            Sound.unlock();
+            closeAlbumModal();
+        });
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            Sound.unlock();
+            Sound.setBgmDuck(false);
+            Sound.startBgm();
+            Sound.playCollect(true);
+            introOverlay.classList.add('hidden');
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            gameState = 'playing';
+        });
+
+        document.getElementById('continueBtn').addEventListener('click', () => {
+            Sound.unlock();
+            closeMemoryModal();
+        });
+
+        muteBtn.addEventListener('click', () => {
+            Sound.unlock();
+            const isMuted = Sound.toggleMute();
+            muteBtn.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        micBtn.addEventListener('click', startMicrophone);
+        manualBlowBtn.addEventListener('click', triggerManualBlow);
+
+        document.getElementById('peekFireworksBtn').addEventListener('click', () => {
+            finalOverlay.classList.add('hidden');
+            reopenLetterBtn.classList.remove('hidden');
+        });
+
+        reopenLetterBtn.addEventListener('click', () => {
+            reopenLetterBtn.classList.add('hidden');
+            finalOverlay.classList.remove('hidden');
+        });
+
+        document.getElementById('replayBtn').addEventListener('click', () => {
+            Sound.unlock();
+            clearCelebrationTimeouts();
+            if (typewriterTimer) {
+                clearInterval(typewriterTimer);
+                typewriterTimer = null;
+            }
+            typewriterDone = false;
+            finalBodyEl.classList.remove('typing');
+            finalTapHintEl.classList.add('hidden');
+
+            stopMicrophone();
+            manualBlowing = false;
+            finalOverlay.classList.add('hidden');
+            albumOverlay.classList.add('hidden');
+            memoryOverlay.classList.add('hidden');
+            reopenLetterBtn.classList.add('hidden');
+            cakePanel.classList.add('hidden');
+            blowMeterWrap.classList.remove('visible');
+            blowMeterFill.style.width = '0%';
+            micBtn.textContent = "🎤 Mikrofonu Aç və Üfür";
+            micStatus.textContent = "";
+
+            initLevel();
+            clearInputs();
+            hud.classList.remove('hidden');
+            touchControls.classList.remove('hidden');
+            Sound.setBgmDuck(false);
+            Sound.startBgm();
+            gameState = 'playing';
+        });
+
+        /* =====================================================================
+           10. OYUN FİZİKASI VƏ DİNAMİK OBYEKTLƏRİN YENİLƏNMƏSİ
+        ===================================================================== */
+        function overlap(ax, ay, aw, ah, bx, by, bw, bh) {
+            return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+        }
+
+        function updateWorldObjects(dt) {
+            // Buludlar
+            for (const c of clouds) {
+                c.x -= c.speed * dt;
+                if (c.x < -120) c.x = WORLD_WIDTH + 160;
+            }
+
+            // Hərəkət edən platformalar
+            for (const mp of movingPlatforms) {
+                mp.prevX = mp.x;
+                mp.prevY = mp.y;
+                mp.x = mp.baseX + Math.sin(timeElapsed * mp.speed + mp.phase) * mp.ampX;
+                mp.y = mp.baseY + Math.sin(timeElapsed * mp.speed + mp.phase) * mp.ampY;
+                mp.dx = mp.x - mp.prevX;
+                mp.dy = mp.y - mp.prevY;
+            }
+
+            // Titrəyib düşən kövrək peçenye platformaları
+            for (const cp of crumblingPlatforms) {
+                if (cp.popTimer > 0) cp.popTimer = Math.max(0, cp.popTimer - dt);
+
+                if (cp.state === 'shaking') {
+                    cp.timer -= dt;
+                    // Titrəyərkən kiçik qırıntılar tökülsün
+                    if (Math.random() < dt * 12) {
+                        particles.push({
+                            x: cp.x + Math.random() * cp.w,
+                            y: cp.y + cp.h,
+                            vx: (Math.random() - 0.5) * 20,
+                            vy: 15 + Math.random() * 25,
+                            size: 2 + (Math.random() > 0.5 ? 1 : 0),
+                            color: '#e6b88a',
+                            life: 0.45,
+                            maxLife: 0.45,
+                            gravity: 220
+                        });
+                    }
+                    if (cp.timer <= 0) {
+                        cp.state = 'falling';
+                        cp.timer = 3.0; // 3 saniyə sonra yerinə qayıdır
+                        cp.fallY = 0;
+                        cp.fallVy = 30;
+                        Sound.playCrumble();
+                        spawnBurst(cp.x + cp.w / 2, cp.y + 6, ['#f3c69f', '#d48c58', '#fff'], 8, 70);
+                    }
+                } else if (cp.state === 'falling') {
+                    cp.fallVy += 680 * dt;
+                    cp.fallY += cp.fallVy * dt;
+                    cp.timer -= dt;
+                    if (cp.timer <= 0) {
+                        cp.state = 'idle';
+                        cp.fallY = 0;
+                        cp.fallVy = 0;
+                        cp.popTimer = 0.28;
+                        spawnBurst(cp.x + cp.w / 2, cp.y + 6, ['#fff', '#ffd166'], 6, 50);
+                    }
+                }
+            }
+
+            // Gəzən şirin tikanlı kirpilər
+            for (const obs of obstacles) {
+                if (obs.type === 'hedgehog') {
+                    obs.x += obs.vx * dt;
+                    obs.walk += dt * 10;
+                    if (obs.x <= obs.minX) {
+                        obs.x = obs.minX;
+                        obs.vx = Math.abs(obs.vx);
+                        obs.facing = 1;
+                    } else if (obs.x + obs.w >= obs.maxX) {
+                        obs.x = obs.maxX - obs.w;
+                        obs.vx = -Math.abs(obs.vx);
+                        obs.facing = -1;
+                    }
+                }
+            }
+
+            // Xatirə qutularının / sandıqların animasiyası
+            for (const m of memoryTriggers) {
+                if (m.bumpY < 0 || m.bumpVel !== 0) {
+                    m.bumpY += m.bumpVel * dt;
+                    m.bumpVel += 900 * dt;
+                    if (m.bumpY >= 0) { m.bumpY = 0; m.bumpVel = 0; }
+                }
+                if (m.opened && m.openAnim < 1) {
+                    m.openAnim = Math.min(1, m.openAnim + dt * 4);
+                }
+            }
+
+            // Göbələklər
+            for (const pad of bouncePads) {
+                if (pad.squish > 0) pad.squish = Math.max(0, pad.squish - dt * 4);
+            }
+
+            // Qapı animasiyaları
+            for (const g of gates) {
+                if (g.shakeTimer > 0) g.shakeTimer = Math.max(0, g.shakeTimer - dt);
+                if (g.rattleCooldown > 0) g.rattleCooldown = Math.max(0, g.rattleCooldown - dt);
+                if (g.state === 'open' && g.openProgress < 1) {
+                    g.openProgress = Math.min(1, g.openProgress + dt * 2.2);
+                }
+            }
+
+            // Açar animasiyaları (personajı izləmə və qıfıla uçub qapını açma)
+            for (const k of keys) {
+                if (k.state === 'following') {
+                    const targetX = player.x + player.w / 2 - player.facing * 20;
+                    const targetY = player.y - 14 + Math.sin(timeElapsed * 5 + k.phase) * 4;
+                    k.x += (targetX - k.x) * Math.min(1, dt * 8);
+                    k.y += (targetY - k.y) * Math.min(1, dt * 8);
+                    if (Math.random() < dt * 6) {
+                        particles.push({
+                            x: k.x, y: k.y,
+                            vx: (Math.random() - 0.5) * 14, vy: -10,
+                            size: 2, color: '#fff3b0', life: 0.35, maxLife: 0.35, gravity: 0
+                        });
+                    }
+                } else if (k.state === 'unlocking' && k.targetGate) {
+                    k.unlockT = Math.min(1, k.unlockT + dt * 2.3);
+                    const t = k.unlockT;
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    const lockX = k.targetGate.x + k.targetGate.w / 2;
+                    const lockY = GROUND_Y - 56;
+                    k.x = k.startX + (lockX - k.startX) * ease;
+                    k.y = k.startY + (lockY - k.startY) * ease - Math.sin(t * Math.PI) * 32;
+
+                    if (k.unlockT >= 1) {
+                        k.state = 'used';
+                        k.targetGate.state = 'open';
+                        Sound.playGateUnlock();
+                        spawnBurst(lockX, lockY, ['#ffd166', '#ff6b9d', '#6ee7b7', '#ffffff', '#c77dff'], 24, 155);
+                        spawnBurst(lockX, lockY - 40, ['#ff8fab', '#ffd166', '#fff'], 14, 120);
+                        spawnFloatingText(player.x + player.w / 2, player.y - 14, '✨', '#fff3b0');
+                        updateHUD();
+                    }
+                }
+            }
+
+            // Partikullar
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += p.gravity * dt;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            // Üzən reaksiya yazıları/ikonları
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.vy *= Math.pow(0.96, dt * 60);
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            // Atəşfəşanlıq
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+                f.vy += (f.gravity !== undefined ? f.gravity : 65) * dt;
+                const d = Math.pow(f.drag || 0.985, dt * 60);
+                f.vx *= d;
+                if (f.isHeart) f.vy *= d;
+                f.life -= dt;
+                if (f.life <= 0) fireworks.splice(i, 1);
+            }
+        }
+
+        function update(dt) {
+            timeElapsed += dt;
+
+            if (gameState === 'modal' || gameState === 'album') {
+                if (gameState === 'album' && albumReturnState === 'celebrating') {
+                    updateWorldObjects(dt);
+                    player.celebrateJump += dt * 7;
+                    if (Math.random() < dt * 2.2) launchFirework();
+                    if (Math.random() < dt * 9) spawnConfetti();
+                    updateCamera(dt, cake.x + 38);
+                    return;
+                }
+                // Modal açıqkən yalnız partikullar, üzən yazılar və qutu/sandıq animasiyası yumşaq davam etsin
+                for (const m of memoryTriggers) {
+                    if (m.bumpY < 0 || m.bumpVel !== 0) {
+                        m.bumpY += m.bumpVel * dt;
+                        m.bumpVel += 900 * dt;
+                        if (m.bumpY >= 0) { m.bumpY = 0; m.bumpVel = 0; }
+                    }
+                    if (m.opened && m.openAnim < 1) m.openAnim = Math.min(1, m.openAnim + dt * 4);
+                }
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += p.gravity * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y += ft.vy * dt;
+                    ft.life -= dt;
+                    if (ft.life <= 0) floatingTexts.splice(i, 1);
+                }
+                return;
+            }
+
+            updateWorldObjects(dt);
+
+            if (gameState === 'cake') {
+                updateCakeScene(dt);
+                return;
+            }
+
+            if (gameState === 'celebrating') {
+                player.celebrateJump += dt * 7;
+                if (Math.random() < dt * 2.2) launchFirework();
+                if (Math.random() < dt * 9) spawnConfetti();
+                if (Math.random() < dt * 4.5) {
+                    particles.push({
+                        x: cake.x + cake.w / 2 + (Math.random() - 0.5) * 58,
+                        y: GROUND_Y - 40 - Math.random() * 24,
+                        vx: (Math.random() - 0.5) * 20,
+                        vy: -28 - Math.random() * 22,
+                        size: 5,
+                        shape: 'heart',
+                        scale: 0.55 + Math.random() * 0.3,
+                        color: Math.random() > 0.4 ? '#ff6b9d' : '#ffb3c6',
+                        life: 1.25,
+                        maxLife: 1.25,
+                        gravity: -8
+                    });
+                }
+                updateCamera(dt, cake.x + 38);
+                return;
+            }
+
+            if (gameState !== 'playing') {
+                updateCamera(dt, player.x + 60);
+                return;
+            }
+
+            // Squash & Stretch hamar bərpa
+            const sqLerp = 1 - Math.exp(-14 * dt);
+            player.scaleX += (1 - player.scaleX) * sqLerp;
+            player.scaleY += (1 - player.scaleY) * sqLerp;
+
+            // Toxunulmazlıq və geri sıçrama sayğacları
+            if (player.invincibleTimer > 0) player.invincibleTimer = Math.max(0, player.invincibleTimer - dt);
+            if (player.knockbackTimer > 0) player.knockbackTimer = Math.max(0, player.knockbackTimer - dt);
+
+            // Hərəkət edən platformanın üstündədirsə, platforma ilə birlikdə daşı
+            if (player.ridingPlatform) {
+                player.x += player.ridingPlatform.dx;
+                player.y += player.ridingPlatform.dy;
+            }
+
+            // --- Personajın Üfüqi Hərəkəti ---
+            if (player.knockbackTimer <= 0) {
+                const targetVx = (input.right ? 1 : 0) * MOVE_SPEED - (input.left ? 1 : 0) * MOVE_SPEED;
+                const accel = player.onGround ? 1450 : 950;
+                if (player.vx < targetVx) player.vx = Math.min(targetVx, player.vx + accel * dt);
+                else if (player.vx > targetVx) player.vx = Math.max(targetVx, player.vx - accel * dt);
+
+                if (input.right) player.facing = 1;
+                else if (input.left) player.facing = -1;
+            }
+
+            if (Math.abs(player.vx) > 15 && player.onGround) {
+                player.walkTimer += dt * 11;
+                if (Math.abs(player.vx) > 65) {
+                    player.dustTimer -= dt;
+                    if (player.dustTimer <= 0) {
+                        player.dustTimer = 0.14;
+                        particles.push({
+                            x: player.x + player.w / 2 - player.facing * 6,
+                            y: player.y + player.h - 2,
+                            vx: -player.facing * (12 + Math.random() * 14),
+                            vy: -8 - Math.random() * 10,
+                            size: 2 + (Math.random() > 0.5 ? 1 : 0),
+                            color: 'rgba(255, 245, 235, 0.85)',
+                            life: 0.25,
+                            maxLife: 0.25,
+                            gravity: 20
+                        });
+                    }
+                }
+            } else {
+                player.walkTimer = 0;
+                player.dustTimer = 0;
+            }
+
+            // --- Tullanma (Coyote Time + Jump Buffer + Double Jump) ---
+            if (player.onGround) player.coyote = 0.12;
+            else player.coyote = Math.max(0, player.coyote - dt);
+
+            if (input.jumpBuffer > 0) input.jumpBuffer = Math.max(0, input.jumpBuffer - dt);
+
+            if (input.jumpBuffer > 0 && player.coyote > 0 && player.knockbackTimer <= 0) {
+                player.vy = JUMP_VEL;
+                player.onGround = false;
+                player.ridingPlatform = null;
+                player.coyote = 0;
+                player.airJumpsLeft = 1;
+                input.jumpBuffer = 0;
+                player.scaleX = 0.78;
+                player.scaleY = 1.24;
+                Sound.playJump();
+                spawnBurst(player.x + player.w / 2, player.y + player.h, ['#fff', '#ffd166'], 5, 55);
+            } else if (input.jumpBuffer > 0 && player.coyote <= 0 && player.airJumpsLeft > 0 && player.knockbackTimer <= 0) {
+                player.vy = JUMP_VEL * 0.90;
+                player.airJumpsLeft--;
+                player.ridingPlatform = null;
+                input.jumpBuffer = 0;
+                player.scaleX = 0.75;
+                player.scaleY = 1.28;
+                Sound.playDoubleJump();
+                spawnDoubleJumpPuff(player.x + player.w / 2, player.y + player.h);
+            }
+
+            if (!input.jumpHeld && player.vy < -180 && player.knockbackTimer <= 0) {
+                player.vy *= Math.pow(0.88, dt * 60);
+            }
+
+            // --- X Oxu Hərəkət & Toqquşma ---
+            player.x += player.vx * dt;
+            if (player.x < 10) { player.x = 10; player.vx = 0; }
+            if (player.x > WORLD_WIDTH - 40) { player.x = WORLD_WIDTH - 40; player.vx = 0; }
+
+            // Klassik Lucky Block-ların yan toqquşması
+            for (const m of memoryTriggers) {
+                if (m.style !== 'block') continue;
+                if (overlap(player.x, player.y, player.w, player.h, m.x, m.y, m.w, m.h)) {
+                    if (player.vx > 0) player.x = m.x - player.w;
+                    else if (player.vx < 0) player.x = m.x + m.w;
+                    player.vx = 0;
+                }
+            }
+
+            // Kilidli Gül/Ürək Qapıları (Yolu bağlayır və yaxınlaşanda açar avtomatik uçub açır)
+            for (const g of gates) {
+                if (g.state === 'open') continue;
+
+                // Personajda açar varsa və qapıya yaxınlaşdısa, açarı qıfıla göndər!
+                if (g.state === 'locked') {
+                    const distToGate = Math.abs((player.x + player.w / 2) - (g.x + g.w / 2));
+                    if (distToGate < 86 && player.y > GROUND_Y - 120) {
+                        const carriedKey = keys.find(k => k.state === 'following');
+                        if (carriedKey) {
+                            g.state = 'unlocking';
+                            carriedKey.state = 'unlocking';
+                            carriedKey.targetGate = g;
+                            carriedKey.unlockT = 0;
+                            carriedKey.startX = carriedKey.x;
+                            carriedKey.startY = carriedKey.y;
+                            updateHUD();
+                        }
+                    }
+                }
+
+                // Qapı hələ kilidlidirsə, keçidi tam kəs (üstündən tullanmaq da olmasın)
+                if (overlap(player.x, player.y, player.w, player.h, g.x, -300, g.w, GROUND_Y + 300)) {
+                    if (player.x + player.w / 2 < g.x + g.w / 2) {
+                        player.x = g.x - player.w;
+                    } else {
+                        player.x = g.x + g.w;
+                    }
+                    player.vx = 0;
+                    if (g.state === 'locked' && g.rattleCooldown <= 0) {
+                        g.shakeTimer = 0.32;
+                        g.rattleCooldown = 0.7;
+                        Sound.playLockedRattle();
+                    }
+                }
+            }
+
+            // --- Y Oxu Hərəkət & Toqquşma ---
+            const prevBottom = player.y + player.h;
+            const prevTop = player.y;
+            const wasOnGround = player.onGround;
+            player.vy = Math.min(620, player.vy + GRAVITY * dt);
+            const preLandVy = player.vy;
+            player.y += player.vy * dt;
+            player.onGround = false;
+            player.ridingPlatform = null;
+
+            // 1) Torpaq parçaları
+            for (const seg of groundSegments) {
+                if (player.x + player.w > seg.x + 2 && player.x < seg.x + seg.w - 2) {
+                    if (prevBottom <= GROUND_Y + 8 && player.y + player.h >= GROUND_Y && player.vy >= 0) {
+                        player.y = GROUND_Y - player.h;
+                        player.vy = 0;
+                        player.onGround = true;
+                        if (player.x > seg.x + 14 && player.x + player.w < seg.x + seg.w - 14) {
+                            player.lastSafeX = player.x;
+                            player.lastSafeY = GROUND_Y - player.h;
+                        }
+                    }
+                }
+            }
+
+            // 2) Sabit taxta platformalar
+            if (player.vy >= 0) {
+                for (const p of platforms) {
+                    if (player.x + player.w > p.x + 3 && player.x < p.x + p.w - 3) {
+                        if (prevBottom <= p.y + 9 && player.y + player.h >= p.y) {
+                            player.y = p.y - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                            player.lastSafeX = Math.max(p.x + 6, Math.min(p.x + p.w - player.w - 6, player.x));
+                            player.lastSafeY = p.y - player.h;
+                        }
+                    }
+                }
+            }
+
+            // 3) Hərəkət edən bulud/taxta platformalar
+            if (player.vy >= 0) {
+                for (const mp of movingPlatforms) {
+                    if (player.x + player.w > mp.x + 3 && player.x < mp.x + mp.w - 3) {
+                        if (prevBottom <= mp.prevY + 11 && player.y + player.h >= mp.y - 2) {
+                            player.y = mp.y - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                            player.ridingPlatform = mp;
+                        }
+                    }
+                }
+            }
+
+            // 4) Kövrək peçenye platformaları
+            if (player.vy >= 0) {
+                for (const cp of crumblingPlatforms) {
+                    if (cp.state === 'falling') continue;
+                    if (player.x + player.w > cp.x + 3 && player.x < cp.x + cp.w - 3) {
+                        if (prevBottom <= cp.y + 9 && player.y + player.h >= cp.y) {
+                            player.y = cp.y - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                            if (cp.state === 'idle') {
+                                cp.state = 'shaking';
+                                cp.timer = 1.2; // 1.2 saniyə sonra düşür
+                                Sound.playCrumble();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5) Xatirə Tetikləyiciləri (3 fərqli üslub: Klassik Blok, Uçan Ürək-Şar, Sehirli Sandıq)
+            for (const m of memoryTriggers) {
+                if (m.style === 'block') {
+                    if (overlap(player.x, player.y, player.w, player.h, m.x, m.y, m.w, m.h)) {
+                        if (player.vy < 0 && prevTop >= m.y + m.h - 10) {
+                            player.y = m.y + m.h;
+                            player.vy = 40;
+                            m.bumpVel = -165;
+                            if (!m.opened) {
+                                m.opened = true;
+                                openedMemoriesCount++;
+                                const memObj = memoryQueue[openedMemoriesCount - 1];
+                                if (memObj) {
+                                    memObj.unlocked = true;
+                                    memObj.foundStyle = 'block';
+                                    memObj.foundOrder = openedMemoriesCount;
+                                }
+                                updateHUD();
+                                Sound.playBlockHit();
+                                spawnBurst(m.x + m.w / 2, m.y, ['#ffd166', '#ff6b9d', '#fff'], 14, 130);
+                                spawnFloatingText(player.x + player.w / 2, player.y - 12, '♥', '#ff4d88');
+                                openMemoryModal(openedMemoriesCount, 'block');
+                                return;
+                            } else {
+                                Sound.playCollect(false);
+                            }
+                        } else if (player.vy >= 0 && prevBottom <= m.y + 10) {
+                            player.y = m.y - player.h;
+                            player.vy = 0;
+                            player.onGround = true;
+                        }
+                    }
+                } else if (m.style === 'balloon' && !m.opened) {
+                    const bobY = m.y + Math.sin(timeElapsed * 2.8 + m.phase) * 7;
+                    if (overlap(player.x, player.y, player.w, player.h, m.x - 13, bobY - 15, 26, 30)) {
+                        m.opened = true;
+                        openedMemoriesCount++;
+                        const memObj = memoryQueue[openedMemoriesCount - 1];
+                        if (memObj) {
+                            memObj.unlocked = true;
+                            memObj.foundStyle = 'balloon';
+                            memObj.foundOrder = openedMemoriesCount;
+                        }
+                        updateHUD();
+                        Sound.playBalloonPop();
+                        spawnBurst(m.x, bobY, ['#ff6b9d', '#ffb3c6', '#fff', '#ffd166', '#c77dff'], 18, 145);
+                        spawnFloatingText(player.x + player.w / 2, player.y - 12, '♥', '#ff4d88');
+                        openMemoryModal(openedMemoriesCount, 'balloon');
+                        return;
+                    }
+                } else if (m.style === 'chest' && !m.opened) {
+                    if (overlap(player.x, player.y, player.w, player.h, m.x - 2, m.y - 2, m.w + 4, m.h + 4)) {
+                        m.opened = true;
+                        openedMemoriesCount++;
+                        const memObj = memoryQueue[openedMemoriesCount - 1];
+                        if (memObj) {
+                            memObj.unlocked = true;
+                            memObj.foundStyle = 'chest';
+                            memObj.foundOrder = openedMemoriesCount;
+                        }
+                        updateHUD();
+                        Sound.playChestOpen();
+                        spawnBurst(m.x + m.w / 2, m.y, ['#ffd166', '#fff3b0', '#ff6b9d', '#fff'], 18, 135);
+                        spawnFloatingText(player.x + player.w / 2, player.y - 12, '♥', '#ff4d88');
+                        openMemoryModal(openedMemoriesCount, 'chest');
+                        return;
+                    }
+                }
+            }
+
+            // Yerə enmə squash və double-jump bərpası
+            if (player.onGround) {
+                player.airJumpsLeft = 1;
+                if (!wasOnGround && preLandVy > 100) {
+                    const impact = Math.min(1, preLandVy / 500);
+                    player.scaleX = 1 + 0.28 * impact;
+                    player.scaleY = 1 - 0.24 * impact;
+                    spawnBurst(player.x + player.w / 2, player.y + player.h, ['#fff9f2', '#ffe3ec'], 3, 45);
+                }
+            }
+
+            // 6) Yaylı göbələklər
+            for (const pad of bouncePads) {
+                if (player.vy >= 0 && overlap(player.x, player.y, player.w, player.h, pad.x, pad.y, pad.w, pad.h)) {
+                    player.y = pad.y - player.h;
+                    player.vy = BOUNCE_VEL;
+                    player.onGround = false;
+                    player.ridingPlatform = null;
+                    player.airJumpsLeft = 1;
+                    player.scaleX = 0.70;
+                    player.scaleY = 1.34;
+                    pad.squish = 1;
+                    Sound.playBounce();
+                    spawnBurst(pad.x + pad.w / 2, pad.y, ['#ff6b9d', '#fff', '#ffd166'], 10, 95);
+                    spawnFloatingText(player.x + player.w / 2, player.y - 12, 'Yay!', '#ff6b9d');
+                }
+            }
+
+            // 7) Şirin Maneələr (Tikanlı Kirpi & Tikanlı Gül — zərərsiz "boing" sıçraması + toxunulmazlıq)
+            if (player.invincibleTimer <= 0) {
+                for (const obs of obstacles) {
+                    if (overlap(player.x + 3, player.y + 4, player.w - 6, player.h - 4, obs.x + 3, obs.y + 4, obs.w - 6, obs.h - 4)) {
+                        const pCx = player.x + player.w / 2;
+                        const oCx = obs.x + obs.w / 2;
+                        const dir = pCx < oCx ? -1 : 1;
+                        player.vx = dir * 185;
+                        player.vy = -275;
+                        player.onGround = false;
+                        player.ridingPlatform = null;
+                        player.invincibleTimer = 1.75;
+                        player.knockbackTimer = 0.22;
+                        player.scaleX = 1.2;
+                        player.scaleY = 0.85;
+                        Sound.playBoing();
+                        spawnBurst(pCx, player.y + player.h / 2, ['#ffd166', '#ff8fab', '#fff'], 10, 95);
+                        spawnFloatingText(pCx, player.y - 12, 'Boing!', '#ffd166');
+                        break;
+                    }
+                }
+            }
+
+            // 8) Qızılı Açarların toplanması (Heç bir pop-up olmadan!)
+            for (const k of keys) {
+                if (k.state !== 'world') continue;
+                const bobY = k.baseY + Math.sin(timeElapsed * 3.8 + k.phase) * 5;
+                if (overlap(player.x - 4, player.y - 4, player.w + 8, player.h + 8, k.baseX - 12, bobY - 12, 24, 24)) {
+                    k.state = 'following';
+                    k.x = k.baseX;
+                    k.y = bobY;
+                    Sound.playKeyPickup();
+                    spawnBurst(k.baseX, bobY, ['#ffd166', '#fff3b0', '#ffffff'], 16, 120);
+                    spawnFloatingText(player.x + player.w / 2, player.y - 12, '🔑', '#ffd166');
+                    updateHUD();
+                }
+            }
+
+            // 9) Boşluğa düşəndə uduzmur — son təhlükəsiz platformaya yumşaq qayıdır
+            if (player.y > GROUND_Y + 115) {
+                player.x = player.lastSafeX;
+                player.y = player.lastSafeY - 12;
+                player.vx = 0;
+                player.vy = 0;
+                player.ridingPlatform = null;
+                Sound.playRespawn();
+                spawnBurst(player.x + player.w / 2, player.y + player.h / 2, ['#ff8fab', '#fff', '#c77dff'], 12, 85);
+            }
+
+            // 10) Ürək və Ulduz toplamaq
+            for (const item of collectibles) {
+                if (item.collected) continue;
+                const bobY = item.y + Math.sin(timeElapsed * 4 + item.phase) * 4;
+                if (overlap(player.x - 2, player.y - 2, player.w + 4, player.h + 4, item.x - 8, bobY - 8, 16, 16)) {
+                    item.collected = true;
+                    if (item.type === 'star') {
+                        starsCollected++;
+                        Sound.playCollect(true);
+                        spawnBurst(item.x, bobY, ['#ffd166', '#fff'], 8, 80);
+                    } else {
+                        heartsCollected++;
+                        Sound.playCollect(false);
+                        spawnBurst(item.x, bobY, ['#ff6b9d', '#ffb3c6', '#fff'], 8, 80);
+                    }
+                    updateHUD();
+                }
+            }
+
+            // 11) Final tort zonasına çatdıqda
+            if (player.x >= cake.x - 62) {
+                gameState = 'cake';
+                clearInputs();
+                touchControls.classList.add('hidden');
+                cakePanel.classList.remove('hidden');
+                player.vx = 0;
+                player.facing = 1;
+                player.invincibleTimer = 0;
+                Sound.setBgmDuck(true);
+                Sound.playCollect(true);
+            }
+
+            updateTravelBar();
+            updateCamera(dt, player.x + 55);
+        }
+
+        function updateCakeScene(dt) {
+            const targetX = cake.x - 46;
+            player.x += (targetX - player.x) * Math.min(1, dt * 6);
+            player.y = Math.min(GROUND_Y - player.h, player.y + GRAVITY * dt);
+            if (player.y >= GROUND_Y - player.h) {
+                player.y = GROUND_Y - player.h;
+                player.vy = 0;
+                player.onGround = true;
+            }
+            player.facing = 1;
+            const sqLerp = 1 - Math.exp(-14 * dt);
+            player.scaleX += (1 - player.scaleX) * sqLerp;
+            player.scaleY += (1 - player.scaleY) * sqLerp;
+
+            updateTravelBar();
+            updateCamera(dt, cake.x + 38);
+            if (cake.extinguished) return;
+
+            let intensity = 0;
+            if (manualBlowing) {
+                intensity = 1.0;
+            } else if (micActive) {
+                intensity = Math.min(1.2, measureMicBlow() * 2.8);
+            }
+
+            cake.blowIntensity += (intensity - cake.blowIntensity) * Math.min(1, dt * 14);
+
+            // Personajın ağzından torta tərəf pixel külək xətləri
+            if (cake.blowIntensity > 0.15 && Math.random() < dt * 28 * cake.blowIntensity) {
+                spawnWindStreak(player.x + player.w - 1, player.y + 8);
+            }
+
+            const extinguishedCount = cake.candles.filter(c => !c.lit).length;
+            const floorProgress = extinguishedCount * 20;
+
+            if (intensity > 0.18) {
+                const rate = manualBlowing ? 88 : intensity * 115;
+                cake.blowProgress = Math.min(100, cake.blowProgress + rate * dt);
+            } else {
+                cake.blowProgress = Math.max(floorProgress, cake.blowProgress - 32 * dt);
+            }
+
+            // Şamların 20%, 40%, 60%, 80%, 100% həddlərində ardıcıl sönməsi
+            for (let i = 0; i < cake.candles.length; i++) {
+                const threshold = (i + 1) * 20;
+                if (cake.candles[i].lit && cake.blowProgress >= threshold) {
+                    cake.candles[i].lit = false;
+                    Sound.playCandleOut();
+                    spawnSmoke(cake.x + cake.candles[i].dx, cake.y - cake.h - 14);
+                }
+            }
+
+            blowMeterFill.style.width = `${Math.round(cake.blowProgress)}%`;
+            if (cake.blowProgress >= 100) {
+                extinguishAllCandles();
+            }
+        }
+
+        function updateCamera(dt, focusX) {
+            const targetCamX = Math.max(0, Math.min(WORLD_WIDTH - viewW, focusX - viewW * 0.42));
+            camera.x += (targetCamX - camera.x) * Math.min(1, dt * 7);
+
+            const bottomReserve = (window.innerWidth < window.innerHeight) ? 132 / renderScale : 62;
+            const desiredGroundScreenY = viewH - bottomReserve;
+            let targetCamY = GROUND_Y - desiredGroundScreenY;
+
+            // Yüksək mərtəbələrə çıxanda kamera yüngül yuxarı izləsin ki, baş hissə gizlənməsin
+            if (player && player.y < 140) {
+                targetCamY = Math.min(targetCamY, player.y - 82);
+            }
+            camera.y += (targetCamY - camera.y) * Math.min(1, dt * 7);
+        }
+
+        /* =====================================================================
+           11. PİXEL-ART ÇƏKİM FUNKSİYALARI (HTML5 CANVAS)
+        ===================================================================== */
+        function r(x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+        }
+
+        function hexToRgb(hex) {
+            const clean = hex.replace('#', '');
+            return [
+                parseInt(clean.slice(0, 2), 16),
+                parseInt(clean.slice(2, 4), 16),
+                parseInt(clean.slice(4, 6), 16)
+            ];
+        }
+
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function lerpColor(c1, c2, t) {
+            const [r1, g1, b1] = hexToRgb(c1);
+            const [r2, g2, b2] = hexToRgb(c2);
+            const mr = Math.round(lerp(r1, r2, t));
+            const mg = Math.round(lerp(g1, g2, t));
+            const mb = Math.round(lerp(b1, b2, t));
+            return `rgb(${mr}, ${mg}, ${mb})`;
+        }
+
+        function getSkyProgress() {
+            const denom = Math.max(1, WORLD_WIDTH - viewW);
+            return Math.max(0, Math.min(1, camera.x / denom));
+        }
+
+        function drawSkyAndBackground() {
+            const progress = getSkyProgress();
+            const isSecondHalf = progress > 0.5;
+            const localT = isSecondHalf ? (progress - 0.5) * 2 : progress * 2;
+
+            // 3 mərhələli səma palitrası: Səhər -> Qürub -> Ulduzlu Gecə
+            const morningStops = ['#6eb5ff', '#a8d8ff', '#ffe5d9', '#fff3c4'];
+            const sunsetStops = ['#5a3d7a', '#b55d93', '#ff8fa3', '#ffc48c'];
+            const nightStops = ['#130b29', '#241447', '#3d1e6d', '#5e2b7a'];
+
+            const fromStops = isSecondHalf ? sunsetStops : morningStops;
+            const toStops = isSecondHalf ? nightStops : sunsetStops;
+
+            const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+            grad.addColorStop(0, lerpColor(fromStops[0], toStops[0], localT));
+            grad.addColorStop(0.35, lerpColor(fromStops[1], toStops[1], localT));
+            grad.addColorStop(0.68, lerpColor(fromStops[2], toStops[2], localT));
+            grad.addColorStop(1, lerpColor(fromStops[3], toStops[3], localT));
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, viewW, viewH);
+
+            // Gecəyə yaxınlaşdıqca ulduzların parlaqlığı artır
+            const starVisibility = Math.pow(progress, 1.35);
+            if (starVisibility > 0.03) {
+                for (const s of bgStars) {
+                    const sx = ((s.x - camera.x * 0.08) % viewW + viewW) % viewW;
+                    const twinkle = 0.45 + 0.55 * Math.sin(timeElapsed * 2.8 + s.phase);
+                    const alpha = Math.min(1, starVisibility * twinkle);
+                    ctx.fillStyle = `rgba(255, 250, 235, ${alpha.toFixed(2)})`;
+                    ctx.fillRect(Math.round(sx), Math.round(s.y), s.size, s.size);
+                    if (s.sparkle && starVisibility > 0.55 && twinkle > 0.72) {
+                        ctx.fillStyle = `rgba(255, 240, 200, ${(alpha * 0.45).toFixed(2)})`;
+                        ctx.fillRect(Math.round(sx) - 1, Math.round(s.y), 1, 1);
+                        ctx.fillRect(Math.round(sx) + s.size, Math.round(s.y), 1, 1);
+                    }
+                }
+            }
+
+            // Günəş səhərdən qüruba doğru enir, gecə isə parlaq aya çevrilir
+            const celestialX = viewW * 0.78 - camera.x * 0.02;
+            const baseSkyY = Math.max(46, (GROUND_Y - camera.y) - 215);
+            if (progress < 0.75) {
+                const sunAlpha = Math.max(0, 1 - Math.max(0, (progress - 0.45) / 0.30));
+                const sunY = baseSkyY + progress * 65;
+                const sunCore = lerpColor('#fff6db', '#ffbe88', Math.min(1, progress * 1.6));
+                const sunMid = lerpColor('#ffe8b3', '#ff8f7a', Math.min(1, progress * 1.6));
+                ctx.save();
+                ctx.globalAlpha = sunAlpha;
+                r(celestialX - 24, sunY - 24, 48, 48, 'rgba(255, 232, 179, 0.25)');
+                r(celestialX - 18, sunY - 18, 36, 36, sunMid);
+                r(celestialX - 14, sunY - 22, 28, 44, sunMid);
+                r(celestialX - 22, sunY - 14, 44, 28, sunMid);
+                r(celestialX - 12, sunY - 12, 24, 24, sunCore);
+                ctx.restore();
+            }
+            if (progress > 0.55) {
+                const moonAlpha = Math.min(1, (progress - 0.55) / 0.30);
+                const moonY = baseSkyY + 12;
+                ctx.save();
+                ctx.globalAlpha = moonAlpha;
+                r(celestialX - 22, moonY - 22, 44, 44, 'rgba(255, 248, 210, 0.16)');
+                r(celestialX - 14, moonY - 14, 28, 28, '#fff7d6');
+                r(celestialX - 10, moonY - 17, 20, 34, '#fff7d6');
+                r(celestialX - 17, moonY - 10, 34, 20, '#fff7d6');
+                r(celestialX - 8, moonY - 8, 5, 5, 'rgba(225, 210, 175, 0.55)');
+                r(celestialX + 3, moonY + 2, 4, 4, 'rgba(225, 210, 175, 0.55)');
+                ctx.restore();
+            }
+
+            const farHill = isSecondHalf
+                ? lerpColor('#b57ba6', '#351c54', localT)
+                : lerpColor('#8ec5a8', '#b57ba6', localT);
+            const nearHill = isSecondHalf
+                ? lerpColor('#8d5b8c', '#261240', localT)
+                : lerpColor('#6fa88e', '#8d5b8c', localT);
+
+            const groundScreenY = GROUND_Y - camera.y;
+            drawHills(0.18, farHill, groundScreenY - 10, 150, 52);
+            drawHills(0.34, nearHill, groundScreenY + 4, 110, 34);
+        }
+
+        function drawHills(parallax, color, baseY, width, height) {
+            ctx.fillStyle = color;
+            const offset = -((camera.x * parallax) % (width * 2));
+            for (let hx = offset - width; hx < viewW + width; hx += width) {
+                ctx.beginPath();
+                ctx.arc(hx + width / 2, baseY + 18, width * 0.62, Math.PI, 0);
+                ctx.fill();
+            }
+        }
+
+        function drawCloud(x, y, scale) {
+            const s = scale;
+            const progress = getSkyProgress();
+            const isSecondHalf = progress > 0.5;
+            const localT = isSecondHalf ? (progress - 0.5) * 2 : progress * 2;
+            const topColor = isSecondHalf
+                ? lerpColor('#fff5fa', '#7f629f', localT)
+                : lerpColor('#ffffff', '#fff5fa', localT);
+            const shadeColor = isSecondHalf
+                ? lerpColor('#f4cde1', '#5a417a', localT)
+                : lerpColor('#dceeff', '#f4cde1', localT);
+
+            ctx.save();
+            ctx.globalAlpha = isSecondHalf ? lerp(0.9, 0.42, localT) : 0.92;
+            r(x, y, 42 * s, 14 * s, topColor);
+            r(x + 8 * s, y - 8 * s, 26 * s, 10 * s, topColor);
+            r(x + 4 * s, y + 10 * s, 34 * s, 4 * s, shadeColor);
+            ctx.restore();
+        }
+
+        function drawGround() {
+            for (const seg of groundSegments) {
+                if (seg.x + seg.w < camera.x - 40 || seg.x > camera.x + viewW + 40) continue;
+                r(seg.x, GROUND_Y + 8, seg.w, 400, '#9c6644');
+                r(seg.x, GROUND_Y + 8, seg.w, 6, '#7f4f24');
+
+                for (let tx = seg.x + 12; tx < seg.x + seg.w - 12; tx += 36) {
+                    r(tx, GROUND_Y + 24, 8, 6, '#b07d62');
+                    r(tx + 16, GROUND_Y + 42, 10, 6, '#7f4f24');
+                }
+
+                r(seg.x - 2, GROUND_Y, seg.w + 4, 10, '#72c472');
+                r(seg.x - 2, GROUND_Y, seg.w + 4, 4, '#9be88d');
+
+                for (let gx = seg.x + 4; gx < seg.x + seg.w - 8; gx += 16) {
+                    r(gx, GROUND_Y + 10, 6, 4, '#5da85d');
+                }
+            }
+
+            const waterY = GROUND_Y + 48;
+            for (let i = 0; i < groundSegments.length - 1; i++) {
+                const a = groundSegments[i];
+                const b = groundSegments[i + 1];
+                const gx = a.x + a.w;
+                const gw = b.x - gx;
+                r(gx, waterY, gw, 200, 'rgba(130, 210, 245, 0.75)');
+                const waveShift = Math.sin(timeElapsed * 4 + i) * 4;
+                r(gx + 6 + waveShift, waterY + 3, Math.max(10, gw - 16), 3, 'rgba(255, 255, 255, 0.7)');
+            }
+        }
+
+        function drawPlatform(p) {
+            if (p.x + p.w < camera.x - 20 || p.x > camera.x + viewW + 20) return;
+            r(p.x, p.y, p.w, 12, '#3c2247');
+            r(p.x + 2, p.y + 2, p.w - 4, 8, '#d48c58');
+            r(p.x + 2, p.y + 2, p.w - 4, 3, '#f3b784');
+            for (let x = p.x + 18; x < p.x + p.w - 8; x += 22) {
+                r(x, p.y + 2, 2, 8, '#a46032');
+            }
+            r(p.x + 5, p.y + 5, 2, 2, '#5c3317');
+            r(p.x + p.w - 7, p.y + 5, 2, 2, '#5c3317');
+        }
+
+        function drawMovingPlatform(mp) {
+            if (mp.x + mp.w < camera.x - 30 || mp.x > camera.x + viewW + 30) return;
+            if (mp.style === 'cloud') {
+                // Şirin pastel bulud-platforma
+                r(mp.x + 2, mp.y, mp.w - 4, mp.h, '#3c2247');
+                r(mp.x, mp.y + 3, mp.w, mp.h - 5, '#3c2247');
+                r(mp.x + 4, mp.y + 2, mp.w - 8, mp.h - 4, '#fff9fc');
+                r(mp.x + 2, mp.y + 4, mp.w - 4, mp.h - 7, '#fff9fc');
+                r(mp.x + 4, mp.y + mp.h - 5, mp.w - 8, 3, '#e8d0f0');
+                // Kiçik hərəkət ox işarələri (vizual ipucu)
+                const midX = mp.x + mp.w / 2;
+                if (mp.ampY > 0) {
+                    r(midX - 2, mp.y + 4, 4, 2, '#c77dff');
+                    r(midX - 1, mp.y + 7, 2, 2, '#c77dff');
+                } else {
+                    r(midX - 4, mp.y + 6, 8, 2, '#ff8fab');
+                }
+            } else {
+                // Zərif qanadlı/çəhrayı zolaqlı hərəkətli taxta platforma
+                r(mp.x, mp.y, mp.w, mp.h, '#3c2247');
+                r(mp.x + 2, mp.y + 2, mp.w - 4, mp.h - 4, '#e09f6d');
+                r(mp.x + 2, mp.y + 2, mp.w - 4, 3, '#ffd9b3');
+                r(mp.x + 6, mp.y + 6, mp.w - 12, 2, '#ff6b9d');
+                r(mp.x + 4, mp.y + 5, 3, 3, '#ffd166');
+                r(mp.x + mp.w - 7, mp.y + 5, 3, 3, '#ffd166');
+            }
+        }
+
+        function drawCrumblingPlatform(cp) {
+            if (cp.x + cp.w < camera.x - 30 || cp.x > camera.x + viewW + 30) return;
+
+            let ox = 0;
+            let oy = 0;
+            let alpha = 1;
+
+            if (cp.state === 'shaking') {
+                const urgency = 1 + (1.2 - cp.timer) * 1.5;
+                ox = Math.sin(timeElapsed * 55) * (1.8 * urgency);
+            } else if (cp.state === 'falling') {
+                oy = cp.fallY;
+                alpha = Math.max(0, 1 - cp.fallY / 110);
+                if (alpha <= 0.02) return;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const x = cp.x + ox;
+            const y = cp.y + oy;
+
+            // Şirin peçenye (cookie) platforma
+            r(x, y, cp.w, cp.h, '#3c2247');
+            r(x + 2, y + 2, cp.w - 4, cp.h - 4, '#f0be86');
+            r(x + 2, y + 2, cp.w - 4, 3, '#ffe2b8');
+            r(x + 2, y + cp.h - 5, cp.w - 4, 3, '#d19256');
+
+            // Şokolad damcıları
+            for (let cx = x + 9; cx < x + cp.w - 8; cx += 14) {
+                r(cx, y + 5 + ((cx % 3) === 0 ? 2 : 0), 3, 3, '#6b3e26');
+            }
+
+            // Titrəməyə başlayanda çat xətləri görünsün
+            if (cp.state === 'shaking') {
+                r(x + cp.w * 0.35, y + 2, 2, 6, '#5c3317');
+                r(x + cp.w * 0.35 + 2, y + 7, 2, 5, '#5c3317');
+                r(x + cp.w * 0.68, y + 3, 2, 8, '#5c3317');
+            }
+            ctx.restore();
+        }
+
+        function drawObstacle(obs) {
+            if (obs.x + obs.w < camera.x - 30 || obs.x > camera.x + viewW + 30) return;
+
+            if (obs.type === 'hedgehog') {
+                // Şirin gəzən tikanlı kirpi
+                ctx.save();
+                const cx = Math.round(obs.x + obs.w / 2);
+                const by = Math.round(obs.y + obs.h);
+                ctx.translate(cx, by);
+                ctx.scale(obs.facing, 1);
+
+                // Kiçik ayaqlar
+                const step = Math.sin(obs.walk) * 2;
+                r(-7, -3 + Math.max(0, step), 4, 3, '#3c2247');
+                r(3, -3 + Math.max(0, -step), 4, 3, '#3c2247');
+
+                // Tikanlı kürək (çox sevimli pixel tikanlar)
+                r(-12, -13, 18, 10, '#3c2247');
+                r(-10, -16, 4, 4, '#3c2247');
+                r(-5, -18, 4, 5, '#3c2247');
+                r(0, -16, 4, 4, '#3c2247');
+                r(-10, -12, 14, 8, '#7b4b6a');
+                r(-8, -15, 2, 3, '#a46b8f');
+                r(-4, -16, 2, 4, '#a46b8f');
+                r(1, -14, 2, 3, '#a46b8f');
+
+                // Şirin açıq rəngli sifət və burun
+                r(2, -11, 9, 8, '#3c2247');
+                r(3, -10, 7, 6, '#ffebd2');
+                r(10, -8, 3, 3, '#3c2247'); // burun
+                r(6, -9, 2, 2, '#3c2247');  // göz
+                r(5, -6, 2, 2, '#ff8fab');  // çəhrayı yanaq
+
+                ctx.restore();
+            } else if (obs.type === 'thorn') {
+                // Şirin tikanlı gül
+                const sway = Math.sin(timeElapsed * 3.2 + obs.phase) * 1.5;
+                const x = obs.x;
+                const y = obs.y;
+
+                // Tikanlı yaşıl gövdə
+                r(x + 8, y + 9, 4, 13, '#2d6a4f');
+                r(x + 4, y + 14, 4, 2, '#3c2247'); // sol tikan
+                r(x + 12, y + 12, 4, 2, '#3c2247'); // sağ tikan
+                r(x + 3, y + 18, 5, 3, '#40916c');
+                r(x + 12, y + 17, 5, 3, '#40916c');
+
+                // Parlaq tikanlı bənövşəyi-qırmızı çiçək başı
+                const fx = x + sway;
+                r(fx + 2, y + 1, 16, 11, '#3c2247');
+                r(fx + 5, y - 2, 10, 4, '#3c2247'); // üst tikan
+                r(fx + 4, y + 3, 12, 7, '#e6396b');
+                r(fx + 7, y + 1, 6, 4, '#ff758f');
+                // Kiçik şirin qıyqacı gözlər
+                r(fx + 6, y + 5, 2, 2, '#3c2247');
+                r(fx + 12, y + 5, 2, 2, '#3c2247');
+            }
+        }
+
+        function drawGate(g) {
+            if (g.x + g.w < camera.x - 40 || g.x > camera.x + viewW + 40) return;
+
+            const shake = g.shakeTimer > 0 ? Math.sin(timeElapsed * 55) * 3 : 0;
+            const gx = g.x + shake;
+            const openLift = g.openProgress * 125;
+
+            // Sağ və sol daş/çiçək sütunları (açılanda da gözəl tağ kimi qalır)
+            r(g.x - 6, g.y - 14, 8, g.h + 14, '#3c2247');
+            r(g.x - 4, g.y - 12, 4, g.h + 12, '#f8edeb');
+            r(g.x + g.w - 2, g.y - 14, 8, g.h + 14, '#3c2247');
+            r(g.x + g.w, g.y - 12, 4, g.h + 12, '#f8edeb');
+
+            // Üst çiçəkli tağ
+            r(g.x - 10, g.y - 20, g.w + 20, 14, '#3c2247');
+            r(g.x - 8, g.y - 18, g.w + 16, 10, '#72c472');
+            r(g.x - 4, g.y - 16, 6, 6, '#ff6b9d');
+            r(g.x + 15, g.y - 17, 6, 6, '#ffd166');
+            r(g.x + g.w - 2, g.y - 16, 6, 6, '#ff6b9d');
+
+            if (g.openProgress >= 0.99) return;
+
+            // Bağlı qapı barmaqlığı (açılanda yuxarı qalxıb yox olur)
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(g.x - 12, g.y - 6, g.w + 24, g.h + 8);
+            ctx.clip();
+
+            const dy = -openLift;
+            r(gx + 2, g.y + dy, g.w - 4, g.h, '#4a2545');
+            r(gx + 4, g.y + 2 + dy, g.w - 8, g.h - 2, '#9d4edd');
+            // Qızılı şaquli barmaqlıqlar və gül sarmaşıqları
+            for (let bx = gx + 8; bx < gx + g.w - 6; bx += 8) {
+                r(bx, g.y + 4 + dy, 3, g.h - 6, '#ffd166');
+            }
+            // Gül bəzəkləri
+            r(gx + 6, g.y + 24 + dy, 6, 6, '#ff6b9d');
+            r(gx + g.w - 12, g.y + 42 + dy, 6, 6, '#ff8fab');
+            r(gx + 8, g.y + 112 + dy, 6, 6, '#ff6b9d');
+
+            // Böyük aydın görünən Qızılı Qıfıl İkonu (Heç bir yazı olmadan intuitiv işarə!)
+            const lx = gx + g.w / 2;
+            const ly = GROUND_Y - 56 + dy;
+            const pulse = g.state === 'locked' ? Math.sin(timeElapsed * 4) * 1.2 : 0;
+
+            // Qıfılın üst halqası
+            r(lx - 7, ly - 15 - pulse, 14, 10, '#3c2247');
+            r(lx - 5, ly - 13 - pulse, 10, 8, '#ffd166');
+            r(lx - 3, ly - 11 - pulse, 6, 6, '#9d4edd');
+
+            // Qıfılın gövdəsi
+            r(lx - 11, ly - 7, 22, 19, '#3c2247');
+            r(lx - 9, ly - 5, 18, 15, '#ffd166');
+            r(lx - 9, ly - 5, 18, 3, '#fff3b0');
+
+            // Ortada ürək/açar dəliyi
+            r(lx - 2, ly - 1, 4, 4, '#3c2247');
+            r(lx - 1, ly + 3, 2, 4, '#3c2247');
+
+            ctx.restore();
+        }
+
+        function drawGoldenKey(k) {
+            if (k.state === 'used') return;
+            const x = k.state === 'world' ? k.baseX : k.x;
+            const y = k.state === 'world' ? (k.baseY + Math.sin(timeElapsed * 3.8 + k.phase) * 5) : k.y;
+            if (x < camera.x - 30 || x > camera.x + viewW + 30) return;
+
+            // Parıltı haləsi
+            const glow = 0.25 + 0.15 * Math.sin(timeElapsed * 6 + k.phase);
+            ctx.fillStyle = `rgba(255, 225, 105, ${glow.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, k.state === 'world' ? 14 : 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pixel-art Qızılı Açar
+            const s = k.state === 'world' ? 1 : 0.85;
+            ctx.save();
+            ctx.translate(Math.round(x), Math.round(y));
+            ctx.scale(s, s);
+
+            // Açarın başı (halqası)
+            r(-10, -6, 10, 10, '#3c2247');
+            r(-8, -4, 6, 6, '#ffd166');
+            r(-6, -2, 2, 2, '#ff6b9d'); // İçində kiçik çəhrayı daş
+
+            // Açarın gövdəsi və dişləri
+            r(0, -3, 12, 5, '#3c2247');
+            r(0, -2, 10, 3, '#ffd166');
+            r(5, 2, 3, 4, '#3c2247');
+            r(6, 2, 1, 3, '#ffd166');
+            r(9, 2, 3, 5, '#3c2247');
+            r(10, 2, 1, 4, '#ffd166');
+
+            // Parıltı nöqtəsi
+            r(-7, -3, 2, 2, '#fff');
+            ctx.restore();
+        }
+
+        function drawMemoryTrigger(m) {
+            if (m.x + 40 < camera.x || m.x - 40 > camera.x + viewW) return;
+
+            if (m.style === 'block') {
+                // 1. KLASSİK SÜRPRİZ QUTU (altdan vurulan)
+                const y = m.y + m.bumpY;
+                r(m.x, y, m.w, m.h, '#3c2247');
+                if (!m.opened) {
+                    const pulse = Math.sin(timeElapsed * 5 + m.x) > 0 ? '#ffd166' : '#ffde8a';
+                    r(m.x + 2, y + 2, m.w - 4, m.h - 4, pulse);
+                    r(m.x + 2, y + 2, m.w - 4, 3, '#fff6cc');
+                    r(m.x + 2, y + m.h - 5, m.w - 4, 3, '#e09f24');
+                    r(m.x + 4, y + 4, 2, 2, '#c97a16');
+                    r(m.x + m.w - 6, y + 4, 2, 2, '#c97a16');
+                    r(m.x + 4, y + m.h - 6, 2, 2, '#c97a16');
+                    r(m.x + m.w - 6, y + m.h - 6, 2, 2, '#c97a16');
+                    drawPixelHeart(m.x + m.w / 2, y + m.h / 2 + 1, 1.15, '#ff4d88');
+                } else {
+                    r(m.x + 2, y + 2, m.w - 4, m.h - 4, '#d8b4e2');
+                    r(m.x + 2, y + 2, m.w - 4, 3, '#eedbf5');
+                    r(m.x + 2, y + m.h - 5, m.w - 4, 3, '#b589c4');
+                    drawPixelHeart(m.x + m.w / 2, y + m.h / 2 + 1, 0.9, '#fff9f2');
+                }
+            } else if (m.style === 'balloon') {
+                // 2. KRİSTAL / UÇAN ÜRƏK-ŞAR
+                if (m.opened) return;
+                const bobY = m.y + Math.sin(timeElapsed * 2.8 + m.phase) * 7;
+
+                // Zərif parıltı haləsi
+                ctx.fillStyle = 'rgba(255, 138, 190, 0.25)';
+                ctx.beginPath();
+                ctx.arc(m.x, bobY, 17 + Math.sin(timeElapsed * 5) * 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Aşağı sallanan qıvrım ip
+                ctx.strokeStyle = '#fff9f2';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(m.x, bobY + 12);
+                ctx.quadraticCurveTo(m.x - 4, bobY + 18, m.x + 2, bobY + 24);
+                ctx.stroke();
+
+                // Şarın xarici konturu və ürək forması
+                drawPixelHeart(m.x, bobY, 1.9, '#3c2247');
+                drawPixelHeart(m.x, bobY, 1.55, '#ff5d8f');
+                // Kristal parıltısı
+                r(m.x - 6, bobY - 5, 4, 3, '#fff');
+                r(m.x + 5, bobY + 2, 2, 2, '#ffd166');
+            } else if (m.style === 'chest') {
+                // 3. SEHİRLİ SANDIQ (Treasure Chest)
+                const x = m.x;
+                const y = m.y;
+
+                if (!m.opened) {
+                    // Bağlı sandığın üstündə yüngül qızılı işıq
+                    const gAlpha = 0.2 + 0.15 * Math.sin(timeElapsed * 4.5 + m.phase);
+                    ctx.fillStyle = `rgba(255, 214, 102, ${gAlpha.toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(x + m.w / 2, y + 8, 18, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Açılmış sandıqdan yüksələn isti işıq şüası
+                    ctx.fillStyle = 'rgba(255, 240, 170, 0.28)';
+                    ctx.beginPath();
+                    ctx.moveTo(x + 4, y + 6);
+                    ctx.lineTo(x + m.w - 4, y + 6);
+                    ctx.lineTo(x + m.w + 8, y - 24);
+                    ctx.lineTo(x - 8, y - 24);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Sandığın alt gövdəsi
+                r(x, y + 8, m.w, 16, '#3c2247');
+                r(x + 2, y + 10, m.w - 4, 12, '#c86b85');
+                r(x + 2, y + 10, m.w - 4, 3, '#ffd166'); // qızılı haşiyə
+
+                if (!m.opened) {
+                    // Bağlı qapaq
+                    r(x - 1, y, m.w + 2, 10, '#3c2247');
+                    r(x + 1, y + 2, m.w - 2, 6, '#e68aa3');
+                    r(x + 1, y + 2, m.w - 2, 2, '#ffbfd1');
+                    // Qızılı kilid
+                    r(x + m.w / 2 - 3, y + 6, 6, 7, '#3c2247');
+                    r(x + m.w / 2 - 2, y + 7, 4, 5, '#ffd166');
+                } else {
+                    // Açıq qapaq (yuxarı qalxmış)
+                    r(x - 1, y - 8, m.w + 2, 9, '#3c2247');
+                    r(x + 1, y - 6, m.w - 2, 5, '#b55670');
+                    // İçindən görünən parıltılı qızılı işıq
+                    r(x + 3, y + 2, m.w - 6, 7, '#fff3b0');
+                    drawPixelHeart(x + m.w / 2, y + 4, 0.85, '#ff4d88');
+                }
+            }
+        }
+
+        function drawBouncePad(pad) {
+            if (pad.x + pad.w < camera.x - 20 || pad.x > camera.x + viewW + 20) return;
+            const sq = pad.squish * 5;
+            r(pad.x + 9, pad.y + 7 + sq, 10, 9 - sq, '#fff3e6');
+            r(pad.x, pad.y + sq, pad.w, 9, '#3c2247');
+            r(pad.x + 2, pad.y + 2 + sq, pad.w - 4, 5, '#ff6b9d');
+            r(pad.x + 5, pad.y + 3 + sq, 4, 3, '#fff');
+            r(pad.x + 17, pad.y + 3 + sq, 4, 3, '#fff');
+        }
+
+        function drawPixelHeart(cx, cy, scale = 1, color = '#ff5d8f') {
+            const s = 2 * scale;
+            const pattern = [
+                '0110110',
+                '1111111',
+                '1111111',
+                '0111110',
+                '0011100',
+                '0001000'
+            ];
+            const ox = cx - (7 * s) / 2;
+            const oy = cy - (6 * s) / 2;
+            ctx.fillStyle = color;
+            for (let row = 0; row < pattern.length; row++) {
+                for (let col = 0; col < 7; col++) {
+                    if (pattern[row][col] === '1') {
+                        ctx.fillRect(Math.round(ox + col * s), Math.round(oy + row * s), Math.ceil(s), Math.ceil(s));
+                    }
+                }
+            }
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(Math.round(ox + 1.5 * s), Math.round(oy + 1 * s), Math.ceil(s * 0.7), Math.ceil(s * 0.7));
+        }
+
+        function drawPixelStar(cx, cy, scale = 1) {
+            const s = 2 * scale;
+            const pattern = [
+                '0001000',
+                '0011100',
+                '1111111',
+                '0111110',
+                '0011100',
+                '0110110',
+                '1000001'
+            ];
+            const ox = cx - (7 * s) / 2;
+            const oy = cy - (7 * s) / 2;
+            ctx.fillStyle = '#ffd166';
+            for (let row = 0; row < pattern.length; row++) {
+                for (let col = 0; col < 7; col++) {
+                    if (pattern[row][col] === '1') {
+                        ctx.fillRect(Math.round(ox + col * s), Math.round(oy + row * s), Math.ceil(s), Math.ceil(s));
+                    }
+                }
+            }
+            ctx.fillStyle = '#fffbe6';
+            ctx.fillRect(Math.round(ox + 3 * s), Math.round(oy + 2 * s), Math.ceil(s), Math.ceil(s));
+        }
+
+        function drawDecorations() {
+            for (const d of decorations) {
+                if (d.x < camera.x - 80 || d.x > camera.x + viewW + 80) continue;
+
+                if (d.type === 'flower') {
+                    r(d.x + 2, d.y - 6, 2, 6, '#52b788');
+                    r(d.x, d.y - 9, 6, 4, d.color);
+                    r(d.x + 2, d.y - 11, 2, 8, d.color);
+                    r(d.x + 2, d.y - 8, 2, 2, '#ffd166');
+                } else if (d.type === 'tree') {
+                    r(d.x + 12, d.y - 26, 8, 26, '#8d5524');
+                    const c1 = d.tint ? '#ff9ebb' : '#65c18c';
+                    const c2 = d.tint ? '#ffc2d4' : '#8ee3a6';
+                    r(d.x, d.y - 46, 32, 22, c1);
+                    r(d.x + 5, d.y - 54, 22, 12, c1);
+                    r(d.x + 4, d.y - 44, 14, 8, c2);
+                } else if (d.type === 'sign') {
+                    r(d.x + 10, d.y - 24, 4, 24, '#7f4f24');
+                    r(d.x, d.y - 34, 24, 14, '#3c2247');
+                    r(d.x + 2, d.y - 32, 20, 10, '#f3d5b5');
+                    drawPixelHeart(d.x + 12, d.y - 27, 0.75, '#ff4d88');
+                } else if (d.type === 'balloon') {
+                    const bob = Math.sin(timeElapsed * 2.5 + d.x) * 5;
+                    const by = d.y + bob;
+                    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(d.x + 8, by + 18);
+                    ctx.lineTo(d.x + 8, GROUND_Y);
+                    ctx.stroke();
+
+                    r(d.x, by, 16, 18, '#3c2247');
+                    r(d.x + 2, by + 2, 12, 14, d.color);
+                    r(d.x + 4, by + 4, 3, 5, 'rgba(255,255,255,0.6)');
+                }
+            }
+
+            // Final bayram bayraqları
+            if (camera.x + viewW > 5020) {
+                const colors = ['#ff6b9d', '#ffd166', '#6ee7b7', '#c77dff'];
+                ctx.strokeStyle = '#3c2247';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(5080, GROUND_Y - 125);
+                ctx.quadraticCurveTo(5285, GROUND_Y - 96, 5470, GROUND_Y - 125);
+                ctx.stroke();
+
+                for (let i = 0; i < 12; i++) {
+                    const t = i / 11;
+                    const bx = 5095 + t * 360;
+                    const by = GROUND_Y - 125 + Math.sin(t * Math.PI) * 16;
+                    ctx.fillStyle = colors[i % colors.length];
+                    ctx.beginPath();
+                    ctx.moveTo(bx - 7, by);
+                    ctx.lineTo(bx + 7, by);
+                    ctx.lineTo(bx, by + 13);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+
+        function drawPlayer() {
+            const p = player;
+            // Toxunulmazlıq zamanı yanıb-sönmə effekti
+            if (p.invincibleTimer > 0 && Math.floor(timeElapsed * 14) % 2 === 0) {
+                return;
+            }
+
+            const bounce = (gameState === 'celebrating')
+                ? Math.abs(Math.sin(p.celebrateJump)) * -16
+                : 0;
+
+            ctx.save();
+            const cx = Math.round(p.x + p.w / 2);
+            const cy = Math.round(p.y + p.h + bounce);
+            ctx.translate(cx, cy);
+            ctx.scale(p.facing * (p.scaleX || 1), p.scaleY || 1);
+
+            const step = p.onGround ? Math.sin(p.walkTimer) * 3 : -2;
+            r(-7, -5 + Math.max(0, -step), 5, 5, '#3c2247');
+            r(2, -5 + Math.max(0, step), 5, 5, '#3c2247');
+
+            // Gövdə / paltar
+            r(-9, -17, 18, 13, '#3c2247');
+            r(-7, -15, 14, 9, '#ff8fab');
+            r(-2, -13, 4, 3, '#fff');
+            r(-1, -10, 2, 1, '#fff');
+
+            // Baş
+            r(-10, -29, 20, 14, '#3c2247');
+            r(-8, -27, 16, 10, '#fff9f2');
+
+            // Pişik qulaqları
+            r(-9, -33, 5, 5, '#3c2247');
+            r(-8, -32, 3, 4, '#fff9f2');
+            r(-7, -31, 2, 2, '#ffb3c6');
+
+            r(4, -33, 5, 5, '#3c2247');
+            r(5, -32, 3, 4, '#fff9f2');
+            r(5, -31, 2, 2, '#ffb3c6');
+
+            // Gözlər və yanaqlar
+            if (gameState === 'celebrating') {
+                r(-3, -23, 4, 2, '#3c2247');
+                r(3, -23, 4, 2, '#3c2247');
+            } else if (p.knockbackTimer > 0) {
+                // Şirin təəccüblü > < gözlər
+                r(-3, -24, 3, 2, '#3c2247');
+                r(4, -24, 3, 2, '#3c2247');
+            } else {
+                r(-2, -24, 3, 3, '#3c2247');
+                r(4, -24, 3, 3, '#3c2247');
+                r(-2, -24, 1, 1, '#fff');
+                r(4, -24, 1, 1, '#fff');
+            }
+            r(-5, -20, 3, 2, '#ff9ebb');
+            r(6, -20, 3, 2, '#ff9ebb');
+            if (gameState === 'cake' && cake && cake.blowIntensity > 0.15) {
+                r(3, -19, 2, 2, '#d9487b');
+            }
+
+            // Ad günü papağı
+            const hatBob = p.onGround ? Math.round(Math.abs(Math.sin(p.walkTimer)) * -1) : -1;
+            r(-4, -34 + hatBob, 8, 3, '#ff4d88');
+            r(-3, -37 + hatBob, 6, 3, '#ffd166');
+            r(-2, -40 + hatBob, 4, 3, '#ff4d88');
+            r(-2, -43 + hatBob, 4, 3, '#fff');
+
+            ctx.restore();
+        }
+
+        function drawCake() {
+            if (cake.x + cake.w < camera.x - 40 || cake.x > camera.x + viewW + 40) return;
+
+            const x = cake.x;
+            const y = cake.y;
+
+            r(x - 6, y - 6, cake.w + 12, 6, '#3c2247');
+            r(x - 4, y - 5, cake.w + 8, 3, '#ffe5ec');
+
+            r(x, y - 34, cake.w, 28, '#3c2247');
+            r(x + 2, y - 32, cake.w - 4, 24, '#ffd6e0');
+            r(x + 2, y - 22, cake.w - 4, 5, '#ff8fab');
+            r(x + 2, y - 32, cake.w - 4, 6, '#fff9f2');
+            for (let dx = 6; dx < cake.w - 10; dx += 12) {
+                r(x + dx, y - 26, 6, 4, '#fff9f2');
+            }
+
+            r(x + 10, y - 58, cake.w - 20, 26, '#3c2247');
+            r(x + 12, y - 56, cake.w - 24, 22, '#fff0f3');
+            r(x + 12, y - 56, cake.w - 24, 6, '#ff6b9d');
+            for (let dx = 15; dx < cake.w - 18; dx += 10) {
+                r(x + dx, y - 50, 5, 4, '#ff6b9d');
+            }
+
+            const spColors = ['#ffd166', '#6ee7b7', '#c77dff', '#ff4d88'];
+            for (let i = 0; i < 6; i++) {
+                r(x + 10 + i * 12, y - 14, 3, 3, spColors[i % spColors.length]);
+            }
+
+            const blow = cake.blowIntensity;
+            const nightBoost = 0.55 + getSkyProgress() * 0.75;
+            for (let i = 0; i < cake.candles.length; i++) {
+                const c = cake.candles[i];
+                const cx = x + c.dx;
+                const cy = y - 58;
+
+                r(cx - 2, cy - 13, 5, 13, '#3c2247');
+                r(cx - 1, cy - 12, 3, 11, i % 2 === 0 ? '#72efdd' : '#ffd166');
+                r(cx - 1, cy - 8, 3, 2, '#fff');
+
+                if (c.lit) {
+                    const flicker = Math.sin(timeElapsed * 22 + i * 1.9) * (1.2 + blow * 3.5);
+                    const tilt = blow * 6;
+                    const shrink = Math.max(0.45, 1 - blow * 0.45);
+                    const fh = Math.round(9 * shrink);
+
+                    const pulse = Math.sin(timeElapsed * 15 + i);
+                    ctx.fillStyle = `rgba(255, 195, 90, ${(0.12 * nightBoost).toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(cx + tilt * 0.5, cy - 18, 22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = `rgba(255, 225, 120, ${((0.28 + pulse * 0.08) * nightBoost).toFixed(2)})`;
+                    ctx.beginPath();
+                    ctx.arc(cx + tilt * 0.5, cy - 18, 12, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    r(cx - 2 + tilt * 0.5 + flicker * 0.3, cy - 13 - fh, 5, fh, '#ff9f1c');
+                    r(cx - 1 + tilt * 0.7 + flicker * 0.2, cy - 12 - Math.max(3, fh - 2), 3, Math.max(3, fh - 2), '#fff3b0');
+                }
+            }
+        }
+
+        function drawPartner() {
+            const px = cake.x + cake.w + 28;
+            if (px < camera.x - 40 || px > camera.x + viewW + 40) return;
+
+            const isCelebrating = (gameState === 'celebrating');
+            const isWaving = (gameState === 'cake') || (player && player.x >= cake.x - 210);
+            const bounce = isCelebrating
+                ? Math.abs(Math.sin(player.celebrateJump + 0.5)) * -16
+                : 0;
+
+            ctx.save();
+            ctx.translate(Math.round(px), Math.round(GROUND_Y + bounce));
+
+            // Ayaqlar
+            r(-7, -5, 5, 5, '#3c2247');
+            r(2, -5, 5, 5, '#3c2247');
+
+            // Gövdə / şirin mavi sviter
+            r(-9, -17, 18, 13, '#3c2247');
+            r(-7, -15, 14, 9, '#6c9bff');
+            r(-2, -13, 4, 3, '#ff8fab');
+            r(-1, -10, 2, 1, '#ff8fab');
+
+            // Baş (Fatiməyə — sola doğru baxır)
+            r(-10, -29, 20, 14, '#3c2247');
+            r(-8, -27, 16, 10, '#fff3e6');
+
+            // Tüklü pixel saç
+            r(-10, -33, 20, 6, '#3c2247');
+            r(-8, -32, 16, 4, '#4e2f5e');
+            r(-6, -34, 6, 3, '#3c2247');
+            r(-5, -33, 4, 2, '#623d75');
+            r(2, -34, 5, 3, '#3c2247');
+            r(3, -33, 3, 2, '#623d75');
+
+            // Gözlər və yanaqlar (sola baxır)
+            if (isCelebrating) {
+                r(-7, -23, 4, 2, '#3c2247');
+                r(0, -23, 4, 2, '#3c2247');
+            } else {
+                r(-7, -24, 3, 3, '#3c2247');
+                r(0, -24, 3, 3, '#3c2247');
+                r(-7, -24, 1, 1, '#fff');
+                r(0, -24, 1, 1, '#fff');
+            }
+            r(-9, -20, 3, 2, '#ff9ebb');
+            r(3, -20, 3, 2, '#ff9ebb');
+
+            // Əlindəki kiçik hədiyyə qutusu (sağ tərəfdə)
+            r(6, -15, 10, 10, '#3c2247');
+            r(7, -14, 8, 8, '#ff6b9d');
+            r(10, -14, 2, 8, '#ffd166');
+            r(7, -11, 8, 2, '#ffd166');
+            r(9, -16, 4, 2, '#ffd166');
+
+            // Yellənən və ya sevinən sol qol
+            if (isCelebrating) {
+                const armWave = Math.sin(timeElapsed * 14) * 3;
+                r(-12, -21 + armWave, 4, 8, '#3c2247');
+                r(-11, -20 + armWave, 2, 6, '#fff3e6');
+            } else if (isWaving) {
+                const wave = Math.sin(timeElapsed * 9) * 3.5;
+                r(-13, -19 + wave, 5, 7, '#3c2247');
+                r(-12, -18 + wave, 3, 5, '#fff3e6');
+            } else {
+                r(-11, -15, 3, 6, '#3c2247');
+                r(-10, -14, 2, 4, '#6c9bff');
+            }
+
+            ctx.restore();
+        }
+
+        function drawFloatingTexts() {
+            if (floatingTexts.length === 0) return;
+            ctx.save();
+            ctx.font = '900 11px Nunito, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (const ft of floatingTexts) {
+                const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+                ctx.globalAlpha = alpha;
+                const x = Math.round(ft.x);
+                const y = Math.round(ft.y);
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#3c2247';
+                ctx.strokeText(ft.text, x, y);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, x, y);
+            }
+            ctx.restore();
+        }
+
+        function render() {
+            ctx.save();
+            ctx.scale(dpr * renderScale, dpr * renderScale);
+
+            drawSkyAndBackground();
+
+            ctx.save();
+            ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+            for (const c of clouds) {
+                if (c.x < camera.x - 80 || c.x > camera.x + viewW + 80) continue;
+                drawCloud(c.x, c.y, c.scale);
+            }
+
+            drawGround();
+            drawDecorations();
+
+            for (const p of platforms) drawPlatform(p);
+            for (const mp of movingPlatforms) drawMovingPlatform(mp);
+            for (const cp of crumblingPlatforms) drawCrumblingPlatform(cp);
+            for (const pad of bouncePads) drawBouncePad(pad);
+            for (const g of gates) drawGate(g);
+            for (const m of memoryTriggers) drawMemoryTrigger(m);
+            for (const obs of obstacles) drawObstacle(obs);
+
+            for (const item of collectibles) {
+                if (item.collected) continue;
+                if (item.x < camera.x - 20 || item.x > camera.x + viewW + 20) continue;
+                const bobY = item.y + Math.sin(timeElapsed * 4 + item.phase) * 4;
+                if (item.type === 'star') drawPixelStar(item.x, bobY, 1.05);
+                else drawPixelHeart(item.x, bobY, 1.05, '#ff4d88');
+            }
+
+            drawCake();
+            drawPartner();
+            drawPlayer();
+
+            // Açarlar personajın və qapının üstündə parıldasın
+            for (const k of keys) drawGoldenKey(k);
+
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+                if (p.shape === 'heart') {
+                    drawPixelHeart(p.x, p.y, p.scale || 0.55, p.color);
+                } else if (p.w && p.h) {
+                    r(p.x, p.y, p.w, p.h, p.color);
+                } else {
+                    r(p.x, p.y, p.size, p.size, p.color);
+                }
+            }
+
+            for (const f of fireworks) {
+                ctx.globalAlpha = Math.max(0, Math.min(1, f.life / f.maxLife));
+                r(f.x, f.y, f.size, f.size, f.color);
+            }
+            ctx.globalAlpha = 1;
+
+            drawFloatingTexts();
+
+            ctx.restore();
+            ctx.restore();
+        }
+
+        /* =====================================================================
+           12. OYUNU BAŞLATMAQ (60/120Hz SABİT DÖVR)
+        ===================================================================== */
+        initLevel();
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+
+</html>
